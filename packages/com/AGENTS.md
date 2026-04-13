@@ -1,4 +1,4 @@
-# Shared Contracts (@octoworkers/com)
+# Shared Contracts (@hanbang-saas/com)
 
 프론트엔드와 백엔드가 공유하는 TypeScript 타입 패키지.
 
@@ -21,6 +21,6 @@
 ## 규칙
 
 - 모든 공유 타입은 반드시 이 패키지에 정의
-- worker와 apps 양쪽에서 `@octoworkers/com`으로 import
+- worker와 apps 양쪽에서 `@hanbang-saas/com`으로 import
 - 타입 변경 시 양쪽 소비자(worker, landing, admin) 모두 확인
 - `pnpm check`로 전체 타입 호환성 검증

@@ -1,8 +1,8 @@
-import type { SiteSettings } from '@octoworkers/com'
+import type { SiteSettings } from '@hanbang-saas/com'
 
 export const fallbackSiteSettings: SiteSettings = {
   id: 1,
-  brand: '옥토워커스',
+  brand: '한방SaaS',
   heroLabel: 'Cloudflare-native SaaS boilerplate',
   heroTitle: 'Run landing, admin, API, database, media, and AI behind one edge runtime.',
   heroSubtitle:

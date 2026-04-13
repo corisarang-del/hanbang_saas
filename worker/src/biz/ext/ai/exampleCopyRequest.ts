@@ -1,4 +1,4 @@
-import type { AiCopySuggestionRequest } from '@octoworkers/com'
+import type { AiCopySuggestionRequest } from '@hanbang-saas/com'
 
 export const exampleCopyRequest: AiCopySuggestionRequest = {
   objective: 'Edge-native SaaS boilerplate that can launch in days, not weeks',

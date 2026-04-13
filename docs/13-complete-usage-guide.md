@@ -1,12 +1,12 @@
-# 옥토워커스 완전 사용 가이드
+# 한방SaaS 완전 사용 가이드
 
-이 문서는 옥토워커스를 처음 접하는 개발자가 로컬 세팅부터 프로덕션 배포, 커스터마이징까지 모든 것을 순서대로 따라할 수 있도록 작성되었습니다.
+이 문서는 한방SaaS를 처음 접하는 개발자가 로컬 세팅부터 프로덕션 배포, 커스터마이징까지 모든 것을 순서대로 따라할 수 있도록 작성되었습니다.
 
 ---
 
 ## 목차
 
-1. [옥토워커스란?](#1-옥토워커스란)
+1. [한방SaaS란?](#1-한방SaaS란)
 2. [사전 준비물](#2-사전-준비물)
 3. [로컬 환경 세팅 (5분)](#3-로컬-환경-세팅)
 4. [프로젝트 구조 이해하기](#4-프로젝트-구조-이해하기)
@@ -35,9 +35,9 @@
 
 ---
 
-## 1. 옥토워커스란?
+## 1. 한방SaaS란?
 
-옥토워커스는 **Cloudflare Workers 기반 풀스택 SaaS 보일러플레이트**입니다. 하나의 에지 런타임에서 프론트엔드, API, 데이터베이스, AI, 미디어, 이메일, CMS를 모두 운영할 수 있습니다.
+한방SaaS는 **Cloudflare Workers 기반 풀스택 SaaS 보일러플레이트**입니다. 하나의 에지 런타임에서 프론트엔드, API, 데이터베이스, AI, 미디어, 이메일, CMS를 모두 운영할 수 있습니다.
 
 ### 핵심 가치
 
@@ -144,7 +144,7 @@ npx wrangler login
 ##### 토큰 생성 화면 단계별 안내
 
 ```text
-Token name:     octoworkers-deploy (원하는 이름)
+Token name:     hanbang-saas-deploy (원하는 이름)
 
 Permissions:
   ┌─────────────────────────────────────────────────────┐
@@ -285,7 +285,7 @@ GITHUB_ALLOWED_USERS=your-github-username
 
 ```bash
 # 4. 로컬 데이터베이스 초기화
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 
 # 5. 개발 서버 실행
 pnpm dev
@@ -319,7 +319,7 @@ node cli/dist/index.js
 ### 전체 디렉토리 구조
 
 ```text
-octoworkers/
+hanbang-saas/
 ├── CLAUDE.md / AGENTS.md         # 에이전트 작업 가이드 (항상 동기화)
 ├── package.json                  # 루트 scripts (dev, build, deploy 등)
 ├── pnpm-workspace.yaml           # 워크스페이스: apps/*, packages/*, worker
@@ -360,14 +360,14 @@ octoworkers/
 
 ### 핵심 개념: 모노레포 구조
 
-옥토워커스는 **pnpm workspace 모노레포**입니다. 하나의 저장소에 4개 패키지가 있습니다:
+한방SaaS는 **pnpm workspace 모노레포**입니다. 하나의 저장소에 4개 패키지가 있습니다:
 
 | 패키지 | 경로 | 역할 |
 |--------|------|------|
-| `@octoworkers/worker` | `worker/` | API 서버 + 정적자산 서빙 |
-| `@octoworkers/landing` | `apps/landing/` | 공개 마케팅 페이지 |
-| `@octoworkers/admin` | `apps/admin/` | 인증 어드민 콘솔 |
-| `@octoworkers/com` | `packages/com/` | 공유 타입 (contracts.ts) |
+| `@hanbang-saas/worker` | `worker/` | API 서버 + 정적자산 서빙 |
+| `@hanbang-saas/landing` | `apps/landing/` | 공개 마케팅 페이지 |
+| `@hanbang-saas/admin` | `apps/admin/` | 인증 어드민 콘솔 |
+| `@hanbang-saas/com` | `packages/com/` | 공유 타입 (contracts.ts) |
 
 프론트엔드 앱들은 빌드 시 `worker/public/`으로 출력되고, Worker가 정적자산으로 서빙합니다.
 
@@ -654,7 +654,7 @@ const items = [
   ├── Cloudflare Access 확인 (mode: cloudflare-access | hybrid)
   │   └── cf-access-authenticated-user-email 헤더 → ADMIN_ALLOWED_EMAILS 확인
   ├── JWT 세션 확인 (mode: session | hybrid)
-  │   └── __Host-octoworkers_admin 쿠키 → JWT 검증 → 이메일 확인
+  │   └── __Host-hanbang_saas_admin 쿠키 → JWT 검증 → 이메일 확인
   └── 모두 실패 → 401 Unauthorized
 ```
 
@@ -671,7 +671,7 @@ Content-Type: application/json
 ```
 
 성공 시:
-- `__Host-octoworkers_admin` 쿠키 발급 (JWT, 12시간 만료)
+- `__Host-hanbang_saas_admin` 쿠키 발급 (JWT, 12시간 만료)
 - `httpOnly`, `secure` (HTTPS), `sameSite=Strict`
 - 응답: `{ "ok": true, "email": "founder@example.com" }`
 
@@ -735,7 +735,7 @@ POST /api/auth/logout
 {
   "settings": {
     "id": 1,
-    "brand": "옥토워커스",
+    "brand": "한방SaaS",
     "heroLabel": "Cloudflare-native SaaS boilerplate",
     "heroTitle": "...",
     "heroSubtitle": "...",
@@ -1021,13 +1021,13 @@ CREATE TABLE IF NOT EXISTS categories (
 EOF
 
 # 2. 로컬 적용
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 
 # 3. 원격 적용 (staging)
-pnpm --filter @octoworkers/worker db:migrate:remote:staging
+pnpm --filter @hanbang-saas/worker db:migrate:remote:staging
 
 # 4. 원격 적용 (production) — 주의!
-pnpm --filter @octoworkers/worker db:migrate:remote
+pnpm --filter @hanbang-saas/worker db:migrate:remote
 ```
 
 > **중요**: 원격 마이그레이션은 되돌릴 수 없습니다. 항상 additive 방식으로 작성하세요:
@@ -1084,7 +1084,7 @@ export async function createItem(db: D1Database, input: CreateItemInput) {
 }
 ```
 
-쿠키명: `__Host-octoworkers_admin` (12시간 만료)
+쿠키명: `__Host-hanbang_saas_admin` (12시간 만료)
 
 ### pub/ (공개 API)
 
@@ -1214,7 +1214,7 @@ CREATE TABLE IF NOT EXISTS notifications (
 ```
 
 ```bash
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 ```
 
 #### 6단계: 테스트 추가
@@ -1317,7 +1317,7 @@ RESEND_API_KEY=re_xxxxxxxxxxxxx
 // POST /api/admin/email/templates
 {
   "name": "welcome",
-  "subject": "옥토워커스에 오신 것을 환영합니다",
+  "subject": "한방SaaS에 오신 것을 환영합니다",
   "bodyHtml": "<h1>환영합니다!</h1><p>{{name}}님, 가입해 주셔서 감사합니다.</p>",
   "bodyText": "환영합니다! {{name}}님, 가입해 주셔서 감사합니다."
 }
@@ -1378,11 +1378,11 @@ POST /api/admin/pages/:id/unpublish  # 미발행 (비공개)
 
 ### 기본 샘플 페이지
 
-옥토워커스에는 5개 샘플 페이지가 포함되어 있습니다:
+한방SaaS에는 5개 샘플 페이지가 포함되어 있습니다:
 
 | slug | 제목 |
 |------|------|
-| `about` | 옥토워커스 소개 |
+| `about` | 한방SaaS 소개 |
 | `features` | 주요 기능 |
 | `pricing` | 요금 안내 |
 | `contact` | 문의하기 |
@@ -1519,7 +1519,7 @@ OpsAgent는 Durable Objects 위에서 동작하는 영속적 에이전트입니�
 
 ```bash
 pnpm test                          # 전체
-pnpm --filter @octoworkers/worker test  # Worker만
+pnpm --filter @hanbang-saas/worker test  # Worker만
 ```
 
 ### 기본 패턴
@@ -1586,11 +1586,11 @@ function createTestEnv() {
 cd worker
 
 # Production
-pnpm wrangler d1 create octoworkers
+pnpm wrangler d1 create hanbang-saas
 # → database_id를 wrangler.jsonc에 입력
 
 # Staging
-pnpm wrangler d1 create octoworkers-staging
+pnpm wrangler d1 create hanbang-saas-staging
 # → staging 환경의 database_id에 입력
 ```
 
@@ -1604,7 +1604,7 @@ pnpm wrangler kv namespace create APP_KV
 ### Vectorize 인덱스
 
 ```bash
-pnpm wrangler vectorize create octoworkers-doc-index \
+pnpm wrangler vectorize create hanbang-saas-doc-index \
   --dimensions 384 \
   --metric cosine
 ```
@@ -1612,7 +1612,7 @@ pnpm wrangler vectorize create octoworkers-doc-index \
 ### R2 버킷 (선택)
 
 ```bash
-pnpm wrangler r2 bucket create octoworkers-media
+pnpm wrangler r2 bucket create hanbang-saas-media
 # wrangler.jsonc에서 r2_buckets 블록 주석 해제
 ```
 
@@ -1781,30 +1781,30 @@ CMS 마크다운 변환 시:
 
 ## 24. 프로젝트 이름 변경
 
-옥토워커스를 복사해서 새 프로젝트를 시작할 때:
+한방SaaS를 복사해서 새 프로젝트를 시작할 때:
 
 ### 1. package.json 교체 (5곳)
 
 ```bash
 # 루트
-package.json: "octoworkers" → "my-saas"
+package.json: "hanbang-saas" → "my-saas"
 
 # Worker
-worker/package.json: "@octoworkers/worker" → "@my-saas/worker"
+worker/package.json: "@hanbang-saas/worker" → "@my-saas/worker"
 
 # Apps
-apps/landing/package.json: "@octoworkers/landing" → "@my-saas/landing"
-apps/admin/package.json: "@octoworkers/admin" → "@my-saas/admin"
+apps/landing/package.json: "@hanbang-saas/landing" → "@my-saas/landing"
+apps/admin/package.json: "@hanbang-saas/admin" → "@my-saas/admin"
 
 # 공유 패키지
-packages/com/package.json: "@octoworkers/com" → "@my-saas/com"
+packages/com/package.json: "@hanbang-saas/com" → "@my-saas/com"
 ```
 
 ### 2. import 경로 교체
 
 ```typescript
 // 모든 파일에서
-import type { SiteSettings } from '@octoworkers/com'
+import type { SiteSettings } from '@hanbang-saas/com'
 // →
 import type { SiteSettings } from '@my-saas/com'
 ```
@@ -1821,7 +1821,7 @@ example.com / admin.example.com → 실제 도메인
 
 `worker/src/biz/aut/service.ts`:
 ```typescript
-const COOKIE_NAME = '__Host-octoworkers_admin'
+const COOKIE_NAME = '__Host-hanbang_saas_admin'
 // → '__Host-mysaas_admin'
 ```
 
@@ -1884,7 +1884,7 @@ rm -rf worker/src/biz/aid/
 |------|------|------|
 | `pnpm dev` 시 포트 충돌 | 이전 프로세스가 포트를 점유 | `lsof -i :5173` → `kill` |
 | API 호출 실패 | Worker가 아직 안 떴음 | Worker가 먼저 시작되도록 대기 |
-| D1 쿼리 에러 | 마이그레이션 미적용 | `pnpm --filter @octoworkers/worker db:migrate:local` |
+| D1 쿼리 에러 | 마이그레이션 미적용 | `pnpm --filter @hanbang-saas/worker db:migrate:local` |
 | AI/Vectorize 안 됨 | 로컬에서 미지원 | `pnpm dev:remote` 사용 |
 | HMR 안 됨 | Vite 프록시 문제 | Worker 재시작 |
 

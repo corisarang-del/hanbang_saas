@@ -73,14 +73,14 @@ function isBin(p) {
 }
 function replace(s, c) {
   let r = s;
-  r = r.replace(/octoworkers/g, c.slug);
-  r = r.replace(/@octoworkers\//g, `@${c.scope}/`);
-  r = r.replace(/"octoworkers"/g, `"${c.slug}"`);
-  r = r.replace(/"octoworkers-staging"/g, `"${c.slug}-staging"`);
-  r = r.replace(/octoworkers-doc-index/g, `${c.slug}-doc-index`);
-  r = r.replace(/octoworkers-staging-doc-index/g, `${c.slug}-staging-doc-index`);
-  r = r.replace(/octoworkers-media/g, `${c.slug}-media`);
-  r = r.replace(/octoworkers-staging-media/g, `${c.slug}-staging-media`);
+  r = r.replace(/hanbang-saas/g, c.slug);
+  r = r.replace(/@hanbang-saas\//g, `@${c.scope}/`);
+  r = r.replace(/"hanbang-saas"/g, `"${c.slug}"`);
+  r = r.replace(/"hanbang-saas-staging"/g, `"${c.slug}-staging"`);
+  r = r.replace(/hanbang-saas-doc-index/g, `${c.slug}-doc-index`);
+  r = r.replace(/hanbang-saas-staging-doc-index/g, `${c.slug}-staging-doc-index`);
+  r = r.replace(/hanbang-saas-media/g, `${c.slug}-media`);
+  r = r.replace(/hanbang-saas-staging-media/g, `${c.slug}-staging-media`);
   r = r.replace(/example\.com/g, c.appDomain);
   r = r.replace(/admin\.example\.com/g, c.adminDomain);
   if (c.accountId) r = r.replace(/REPLACE_WITH_ACCOUNT_ID/g, c.accountId);
@@ -91,8 +91,8 @@ function replace(s, c) {
     r = r.replace(/REPLACE_WITH_STAGING_IMAGES_DELIVERY_HASH/g, c.imagesHash);
   }
   if (c.email) r = r.replace(/founder@example\.com/g, c.email);
-  r = r.replace(/옥토워커스/g, c.name);
-  r = r.replace(/octoworkers/g, c.slug);
+  r = r.replace(/한방SaaS/g, c.name);
+  r = r.replace(/hanbang-saas/g, c.slug);
   return r;
 }
 function patchIndex(s, c) {
@@ -135,7 +135,7 @@ function secret(len = 48) {
 var TOTAL = 10;
 async function main() {
   console.log();
-  console.log("  \u{1F680} create-octoworkers");
+  console.log("  \u{1F680} create-hanbang-saas");
   console.log("  Cloudflare Workers SaaS \u2014 \uC11C\uBC84 \uC138\uD305\uBD80\uD130 \uBC30\uD3EC\uAE4C\uC9C0");
   console.log();
   const p = createPrompt();

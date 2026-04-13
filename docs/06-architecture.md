@@ -174,13 +174,13 @@ GitHub
   └── develop branch → deploy-staging.yml   → wrangler deploy --env staging
 
 Cloudflare
-  ├── octoworkers (production Worker)
-  │   ├── D1: octoworkers
+  ├── hanbang-saas (production Worker)
+  │   ├── D1: hanbang-saas
   │   ├── KV: APP_KV
   │   └── custom domain: example.com, admin.example.com
   │
-  └── octoworkers-staging (staging Worker)
-      ├── D1: octoworkers-staging
+  └── hanbang-saas-staging (staging Worker)
+      ├── D1: hanbang-saas-staging
       ├── KV: APP_KV (staging)
       └── *.workers.dev
 ```

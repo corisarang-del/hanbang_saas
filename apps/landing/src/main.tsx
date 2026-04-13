@@ -16,7 +16,7 @@ function Router() {
     return <PageView slug={path.replace('/pages/', '')} />
   }
 
-  // app.octoworkers.com에서 /:slug 직접 접근
+  // app.hanbang-saas.com에서 /:slug 직접 접근
   if (isSaas && path !== '/' && !path.startsWith('/assets')) {
     const slug = path.replace(/^\//, '')
     if (slug && !slug.includes('.')) {
@@ -24,12 +24,12 @@ function Router() {
     }
   }
 
-  // app.octoworkers.com 루트: CMS 페이지 목록
+  // app.hanbang-saas.com 루트: CMS 페이지 목록
   if (isSaas) {
     return <PageListView />
   }
 
-  // octoworkers.com: 마케팅 랜딩
+  // hanbang-saas.com: 마케팅 랜딩
   return <App />
 }
 

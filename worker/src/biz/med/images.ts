@@ -1,4 +1,4 @@
-import type { DirectUploadPayload } from '@octoworkers/com'
+import type { DirectUploadPayload } from '@hanbang-saas/com'
 import type { AppBindings } from '../../com/bindings'
 import { cloudflareAccountId, imagesConfigured } from '../../com/env'
 

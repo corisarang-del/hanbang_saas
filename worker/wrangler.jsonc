@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "octoworkers",
+  "name": "hanbang-saas",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-07",
   "compatibility_flags": ["nodejs_compat"],
@@ -20,11 +20,11 @@
       "id": "REPLACE_WITH_KV_NAMESPACE_ID"
     }
   ],
-  // Vectorize: wrangler vectorize create octoworkers-doc-index --dimensions 384 --metric cosine
+  // Vectorize: wrangler vectorize create hanbang-saas-doc-index --dimensions 384 --metric cosine
   // "vectorize": [
   //   {
   //     "binding": "DOC_INDEX",
-  //     "index_name": "octoworkers-doc-index",
+  //     "index_name": "hanbang-saas-doc-index",
   //     "remote": true
   //   }
   // ],
@@ -42,11 +42,11 @@
       "new_sqlite_classes": ["OpsAgent"]
     }
   ],
-  // R2: wrangler r2 bucket create octoworkers-media
+  // R2: wrangler r2 bucket create hanbang-saas-media
   // "r2_buckets": [
   //   {
   //     "binding": "MEDIA_R2",
-  //     "bucket_name": "octoworkers-media"
+  //     "bucket_name": "hanbang-saas-media"
   //   }
   // ],
   "vars": {
@@ -71,7 +71,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "octoworkers",
+      "database_name": "hanbang-saas",
       "database_id": "REPLACE_WITH_D1_DATABASE_ID",
       "migrations_dir": "./migrations"
     }
@@ -88,7 +88,7 @@
   },
   "env": {
     "staging": {
-      "name": "octoworkers-staging",
+      "name": "hanbang-saas-staging",
       "vars": {
         "ENV_NAME": "staging",
         "APP_DOMAIN": "example.com",
@@ -115,7 +115,7 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "octoworkers-staging",
+          "database_name": "hanbang-saas-staging",
           "database_id": "REPLACE_WITH_STAGING_D1_DATABASE_ID",
           "migrations_dir": "./migrations"
         }

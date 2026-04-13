@@ -19,7 +19,7 @@ Cloudflare Workers 기반 백엔드. Hono 4 프레임워크 사용.
 - 새 모듈: `src/biz/{3글자}/routes.ts` 생성 → `index.ts`에 `.route()` 등록
 - DB 쿼리: prepared statement 필수 (SQL 인젝션 방지)
 - 입력 검증: Zod + `@hono/zod-validator`
-- 타입: `@octoworkers/com`의 contracts 사용
+- 타입: `@hanbang-saas/com`의 contracts 사용
 - 테스트: `test/app.test.ts`에 `app.request()` 패턴으로 추가
 
 ## 바인딩

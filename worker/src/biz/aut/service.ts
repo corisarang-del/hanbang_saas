@@ -3,10 +3,10 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { sign, verify } from 'hono/jwt'
 import type { AppBindings } from '../../com/bindings'
 
-const COOKIE_NAME_SECURE = '__Host-octoworkers_admin'
-const COOKIE_NAME_LOCAL = 'octoworkers_admin'
-const STATE_COOKIE_SECURE = '__Host-octoworkers_oauth_state'
-const STATE_COOKIE_LOCAL = 'octoworkers_oauth_state'
+const COOKIE_NAME_SECURE = '__Host-hanbang_saas_admin'
+const COOKIE_NAME_LOCAL = 'hanbang_saas_admin'
+const STATE_COOKIE_SECURE = '__Host-hanbang_saas_oauth_state'
+const STATE_COOKIE_LOCAL = 'hanbang_saas_oauth_state'
 
 function cookieName(isSecure: boolean) {
   return isSecure ? COOKIE_NAME_SECURE : COOKIE_NAME_LOCAL
@@ -152,14 +152,14 @@ export async function exchangeGithubCode(env: AppBindings, code: string, redirec
 
 export async function fetchGithubUser(accessToken: string) {
   const res = await fetch('https://api.github.com/user', {
-    headers: { Authorization: `Bearer ${accessToken}`, 'User-Agent': 'Octoworkers', Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${accessToken}`, 'User-Agent': 'HanbangSaaS', Accept: 'application/json' },
   })
   if (!res.ok) throw new Error('Failed to fetch GitHub user')
   const user = (await res.json()) as { login: string; email: string | null; avatar_url: string; name: string | null }
 
   if (!user.email) {
     const emailRes = await fetch('https://api.github.com/user/emails', {
-      headers: { Authorization: `Bearer ${accessToken}`, 'User-Agent': 'Octoworkers', Accept: 'application/json' },
+      headers: { Authorization: `Bearer ${accessToken}`, 'User-Agent': 'HanbangSaaS', Accept: 'application/json' },
     })
     const emails = (await emailRes.json()) as Array<{ email: string; primary: boolean }>
     const primary = emails.find((e) => e.primary)

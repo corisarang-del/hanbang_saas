@@ -10,7 +10,7 @@ import { ArchDiagram } from './biz/mkt/components/ArchDiagram'
 import { usePublicBootstrap } from './biz/mkt/hooks/usePublicBootstrap'
 import { adminUrl, pageUrl } from './com/url'
 
-const GITHUB_URL = 'https://github.com/johunsang/octoworkers'
+const GITHUB_URL = 'https://github.com/johunsang/hanbang-saas'
 
 export function App() {
   const { data, loading } = usePublicBootstrap()
@@ -24,7 +24,7 @@ export function App() {
   return (
     <main className="landing-shell">
       <nav className="top-nav">
-        <strong className="nav-brand">옥토워커스</strong>
+        <strong className="nav-brand">한방SaaS</strong>
         <div className="nav-links">
           <a href="#features">Features</a>
           <a href="#get-started">Quick Start</a>
@@ -128,7 +128,7 @@ export function App() {
       </Section>
 
       <Section id="pricing" eyebrow="Cost Savings" title="AWS 대비 80~93% 비용 절감"
-        description="옥토워커스 + Cloudflare 조합은 기존 클라우드 대비 압도적으로 저렴합니다. 차트로 직접 비교하세요.">
+        description="한방SaaS + Cloudflare 조합은 기존 클라우드 대비 압도적으로 저렴합니다. 차트로 직접 비교하세요.">
         <CostChart />
       </Section>
 

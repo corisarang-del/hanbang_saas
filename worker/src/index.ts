@@ -35,9 +35,9 @@ export function createApp() {
   app.use('/api/*', cors({
     origin: (origin) => {
       const allowed = [
-        'https://octoworkers.com',
-        'https://admin.octoworkers.com',
-        'https://app.octoworkers.com',
+        'https://hanbang-saas.com',
+        'https://admin.hanbang-saas.com',
+        'https://app.hanbang-saas.com',
       ]
       if (!origin) return origin
       if (allowed.includes(origin)) return origin
@@ -71,13 +71,13 @@ export function createApp() {
 
   // SEO: robots.txt
   app.get('/robots.txt', (c) => {
-    const domain = c.env.APP_DOMAIN ?? 'octoworkers.com'
+    const domain = c.env.APP_DOMAIN ?? 'hanbang-saas.com'
     return c.text(`User-agent: *\nAllow: /\nDisallow: /api/admin/\nDisallow: /admin/\n\nSitemap: https://${domain}/sitemap.xml`)
   })
 
   // SEO: sitemap.xml
   app.get('/sitemap.xml', async (c) => {
-    const domain = c.env.APP_DOMAIN ?? 'octoworkers.com'
+    const domain = c.env.APP_DOMAIN ?? 'hanbang-saas.com'
     const saas = c.env.SAAS_DOMAIN ?? `app.${domain}`
     let urls = `  <url><loc>https://${domain}</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n`
     try {

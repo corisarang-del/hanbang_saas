@@ -1,19 +1,19 @@
 {
-  "name": "octoworkers",
+  "name": "hanbang-saas",
   "version": "1.0.0",
   "private": true,
   "packageManager": "pnpm@9.15.0",
   "scripts": {
-    "dev": "pnpm --parallel --stream --filter @octoworkers/worker --filter @octoworkers/landing --filter @octoworkers/admin dev",
-    "dev:remote": "pnpm --parallel --stream --filter @octoworkers/worker dev:remote --filter @octoworkers/landing dev --filter @octoworkers/admin dev",
-    "dev:apps": "pnpm --parallel --stream --filter @octoworkers/landing --filter @octoworkers/admin dev",
-    "dev:worker": "pnpm --filter @octoworkers/worker dev",
+    "dev": "pnpm --parallel --stream --filter @hanbang-saas/worker --filter @hanbang-saas/landing --filter @hanbang-saas/admin dev",
+    "dev:remote": "pnpm --parallel --stream --filter @hanbang-saas/worker dev:remote --filter @hanbang-saas/landing dev --filter @hanbang-saas/admin dev",
+    "dev:apps": "pnpm --parallel --stream --filter @hanbang-saas/landing --filter @hanbang-saas/admin dev",
+    "dev:worker": "pnpm --filter @hanbang-saas/worker dev",
     "build": "pnpm build:landing && pnpm build:admin",
-    "build:landing": "pnpm --filter @octoworkers/landing build:cloudflare",
-    "build:admin": "pnpm --filter @octoworkers/admin build:cloudflare",
+    "build:landing": "pnpm --filter @hanbang-saas/landing build:cloudflare",
+    "build:admin": "pnpm --filter @hanbang-saas/admin build:cloudflare",
     "check": "pnpm --recursive run check",
-    "test": "pnpm --filter @octoworkers/worker test",
-    "deploy:staging": "pnpm build && pnpm --filter @octoworkers/worker db:migrate:remote:staging && pnpm --filter @octoworkers/worker deploy:staging",
-    "deploy:prod": "pnpm build && pnpm --filter @octoworkers/worker db:migrate:remote && pnpm --filter @octoworkers/worker deploy"
+    "test": "pnpm --filter @hanbang-saas/worker test",
+    "deploy:staging": "pnpm build && pnpm --filter @hanbang-saas/worker db:migrate:remote:staging && pnpm --filter @hanbang-saas/worker deploy:staging",
+    "deploy:prod": "pnpm build && pnpm --filter @hanbang-saas/worker db:migrate:remote && pnpm --filter @hanbang-saas/worker deploy"
   }
 }

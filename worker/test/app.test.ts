@@ -45,7 +45,7 @@ function createSettingsDb() {
           if (query.includes('FROM site_settings')) {
             return {
               id: 1,
-              brand: '옥토워커스',
+              brand: '한방SaaS',
               hero_label: 'Cloudflare-native SaaS boilerplate',
               hero_title: 'Ship SaaS faster on Cloudflare.',
               hero_subtitle: 'Landing, admin, D1, Images, and AI Gateway in one runtime.',

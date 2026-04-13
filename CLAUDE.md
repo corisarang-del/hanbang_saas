@@ -1,4 +1,4 @@
-# 옥토워커스 — 에이전트 작업 가이드
+# 한방SaaS — 에이전트 작업 가이드
 
 > 이 프로젝트는 Cloudflare Workers 기반 SaaS 보일러플레이트다. 복사해서 새 프로젝트를 시작하는 용도로 설계되었다. 이 문서는 Codex, Claude Code 등 에이전트가 이 보일러플레이트를 올바르게 이해하고 커스터마이징을 도울 수 있도록 작성되었다.
 
@@ -18,10 +18,10 @@
 
 ### 1단계: 프로젝트 이름 교체
 
-- `package.json` (루트): `octoworkers` → 새 프로젝트명
-- `worker/package.json`: `@octoworkers/worker` → `@새프로젝트/worker`
+- `package.json` (루트): `hanbang-saas` → 새 프로젝트명
+- `worker/package.json`: `@hanbang-saas/worker` → `@새프로젝트/worker`
 - `apps/landing/package.json`, `apps/admin/package.json`: 패키지명 교체
-- `packages/com/package.json`: `@octoworkers/com` → `@새프로젝트/com`
+- `packages/com/package.json`: `@hanbang-saas/com` → `@새프로젝트/com`
 - `pnpm-workspace.yaml`은 구조 변경이 없으면 그대로 유지
 
 ### 2단계: Cloudflare 리소스 설정
@@ -56,7 +56,7 @@ wrangler secret put CLOUDFLARE_IMAGES_API_TOKEN  # 선택
 ### 4단계: DB 초기화
 
 ```bash
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 ```
 
 기본 스키마: `site_settings`(싱글톤), `leads`, `media_assets`. 새 테이블은 `worker/migrations/0002_*.sql`로 추가.
@@ -119,7 +119,7 @@ pnpm --filter @octoworkers/worker db:migrate:local
 ```bash
 pnpm install
 cp worker/.dev.vars.example worker/.dev.vars
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 pnpm dev                    # 전체 (landing:5173 + admin:5174 + worker:8787)
 ```
 
@@ -159,9 +159,9 @@ Browser
         /api/admin/ext        → ext/ (KV/R2/WS 예제)
     → API 로깅 미들웨어 → 모든 /api/* 요청을 api_logs 테이블에 자동 기록
     → * → serveBoundAsset (SPA 정적자산)
-        → admin.octoworkers.com → /admin/index.html
-        → app.octoworkers.com   → /landing/index.html (PageListView)
-        → octoworkers.com       → /landing/index.html
+        → admin.hanbang-saas.com → /admin/index.html
+        → app.hanbang-saas.com   → /landing/index.html (PageListView)
+        → hanbang-saas.com       → /landing/index.html
 ```
 
 ### 인증 모델
@@ -206,7 +206,7 @@ api_logs        — method, path, status_code, duration_ms, request_body, respon
 ## 상세 구조
 
 ```text
-octoworkers/
+hanbang-saas/
 ├── CLAUDE.md / AGENTS.md     # 에이전트 작업 가이드 (항상 동기화)
 ├── package.json              # 루트 scripts (dev, build, deploy 등)
 ├── pnpm-workspace.yaml       # apps/*, packages/*, worker
@@ -402,7 +402,7 @@ GitHub Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 
 ## SaaS 앱 가이드 페이지
 
-`app.octoworkers.com`에 CMS 페이지로 발행된 가이드 목록:
+`app.hanbang-saas.com`에 CMS 페이지로 발행된 가이드 목록:
 
 | slug | 제목 |
 | --- | --- |
@@ -419,7 +419,7 @@ GitHub Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 | `db-rag-guide` | D1 데이터베이스 & RAG 가이드 |
 | `design-guide` | 디자인 테마 프리셋 (30개) |
 | `faq` | 자주 묻는 질문 (FAQ) — 30개 Q&A |
-| `presentation` | 옥토워커스 발표 자료 (17 Slides) |
+| `presentation` | 한방SaaS 발표 자료 (17 Slides) |
 
 ## 문서 우선순위
 

@@ -87,7 +87,7 @@ function AuthenticatedAdmin({ email, logout }: { email: string; logout: () => Pr
       <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`}>
         <div className="sidebar-brand">
           <span className="brand-badge">Cloudflare Admin</span>
-          <h1>Octoworkers</h1>
+          <h1>HanbangSaaS</h1>
         </div>
 
         <nav className="sidebar-nav">

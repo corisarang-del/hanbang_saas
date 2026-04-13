@@ -1,4 +1,4 @@
-# 옥토워커스
+# 한방SaaS
 
 Cloudflare 중심으로 바로 시작할 수 있는 SaaS 보일러플레이트입니다.
 
@@ -20,7 +20,7 @@ Cloudflare 중심으로 바로 시작할 수 있는 SaaS 보일러플레이트�
 ```bash
 pnpm install
 cp worker/.dev.vars.example worker/.dev.vars
-pnpm --filter @octoworkers/worker db:migrate:local
+pnpm --filter @hanbang-saas/worker db:migrate:local
 pnpm dev
 ```
 
@@ -120,7 +120,7 @@ pnpm deploy:prod
 - [개발/스테이징/운영 배포](./docs/02-deployments.md)
 - [보안, 로그인, Access](./docs/03-security-auth.md)
 - [AI, Images, KV, R2, Realtime 예제](./docs/04-cloudflare-examples.md)
-- [CLI 스캐폴딩 (create-octoworkers)](./docs/05-cli-scaffolding.md)
+- [CLI 스캐폴딩 (create-hanbang-saas)](./docs/05-cli-scaffolding.md)
 - [아키텍처](./docs/06-architecture.md)
 - [API 레퍼런스](./docs/07-api-reference.md)
 - [모듈 가이드](./docs/08-module-guide.md)

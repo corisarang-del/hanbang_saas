@@ -23,6 +23,6 @@ React 19 + Vite SWC 기반 인증 대시보드.
 - 인증 필요: JWT 쿠키 세션 또는 Cloudflare Access
 - 새 컴포넌트: `biz/{모듈}/components/` 하위에 배치
 - 새 훅: `biz/{모듈}/hooks/use*.ts`
-- 공유 타입은 `@octoworkers/com` 사용
+- 공유 타입은 `@hanbang-saas/com` 사용
 - Vite dev proxy: `/api` → `http://127.0.0.1:8787`
 - 빌드 결과물: `worker/public/admin/`으로 출력

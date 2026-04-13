@@ -447,7 +447,7 @@ body::before {
 .page-nav-dir { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .page-nav-title { font-size: 15px; font-weight: 600; }
 
-/* === Page List View (app.octoworkers.com) === */
+/* === Page List View (app.hanbang-saas.com) === */
 .pagelist-shell { width: min(900px, calc(100% - 32px)); margin: 0 auto; padding: 0 0 60px; min-height: 100vh; }
 .pagelist-nav { border-bottom: 1px solid var(--border); margin-bottom: 40px; }
 .pagelist-header { text-align: center; margin-bottom: 48px; }

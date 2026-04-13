@@ -1,7 +1,10 @@
 node_modules
 .DS_Store
-dist
 coverage
+# 앱 빌드 결과물 제외 (cli/dist는 포함)
+apps/*/dist
+worker/dist
+packages/*/dist
 .wrangler
 .wrangler-dry
 .wrangler-dry-staging

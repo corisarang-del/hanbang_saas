@@ -3,8 +3,17 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { sign, verify } from 'hono/jwt'
 import type { AppBindings } from '../../com/bindings'
 
-const COOKIE_NAME = '__Host-octoworkers_admin'
-const STATE_COOKIE = '__Host-octoworkers_oauth_state'
+const COOKIE_NAME_SECURE = '__Host-octoworkers_admin'
+const COOKIE_NAME_LOCAL = 'octoworkers_admin'
+const STATE_COOKIE_SECURE = '__Host-octoworkers_oauth_state'
+const STATE_COOKIE_LOCAL = 'octoworkers_oauth_state'
+
+function cookieName(isSecure: boolean) {
+  return isSecure ? COOKIE_NAME_SECURE : COOKIE_NAME_LOCAL
+}
+function stateCookieName(isSecure: boolean) {
+  return isSecure ? STATE_COOKIE_SECURE : STATE_COOKIE_LOCAL
+}
 
 type SessionPayload = {
   email: string
@@ -24,7 +33,7 @@ export async function issueAdminSession(c: Context<{ Bindings: AppBindings }>, e
   const token = await sign({ email, exp: expiresAt }, c.env.ADMIN_JWT_SECRET, 'HS256')
   const isSecure = new URL(c.req.url).protocol === 'https:'
 
-  setCookie(c, COOKIE_NAME, token, {
+  setCookie(c, cookieName(isSecure), token, {
     httpOnly: true,
     secure: isSecure,
     sameSite: 'Strict',
@@ -35,7 +44,7 @@ export async function issueAdminSession(c: Context<{ Bindings: AppBindings }>, e
 
 export function clearAdminSession(c: Context) {
   const isSecure = new URL(c.req.url).protocol === 'https:'
-  deleteCookie(c, COOKIE_NAME, {
+  deleteCookie(c, cookieName(isSecure), {
     httpOnly: true,
     secure: isSecure,
     sameSite: 'Strict',
@@ -44,7 +53,8 @@ export function clearAdminSession(c: Context) {
 }
 
 export async function readAdminSession(c: Context<{ Bindings: AppBindings }>) {
-  const token = getCookie(c, COOKIE_NAME)
+  const isSecure = new URL(c.req.url).protocol === 'https:'
+  const token = getCookie(c, cookieName(isSecure))
 
   if (!token || !c.env.ADMIN_JWT_SECRET) {
     return null
@@ -87,7 +97,7 @@ export function githubConfigured(env: AppBindings) {
 export function generateOAuthState(c: Context) {
   const state = crypto.randomUUID()
   const isSecure = new URL(c.req.url).protocol === 'https:'
-  setCookie(c, STATE_COOKIE, state, {
+  setCookie(c, stateCookieName(isSecure), state, {
     httpOnly: true,
     secure: isSecure,
     sameSite: 'Lax',
@@ -100,11 +110,11 @@ export function generateOAuthState(c: Context) {
 // C-1: OAuth state 검증
 export function verifyOAuthState(c: Context, queryState: string | undefined): boolean {
   if (!queryState) return false
-  const cookieState = getCookie(c, STATE_COOKIE)
+  const isSecure = new URL(c.req.url).protocol === 'https:'
+  const cookieState = getCookie(c, stateCookieName(isSecure))
   if (!cookieState) return false
 
-  const isSecure = new URL(c.req.url).protocol === 'https:'
-  deleteCookie(c, STATE_COOKIE, {
+  deleteCookie(c, stateCookieName(isSecure), {
     httpOnly: true,
     secure: isSecure,
     sameSite: 'Lax',

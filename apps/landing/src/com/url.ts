@@ -11,6 +11,10 @@ export function landingUrl(path = '/') {
 export function adminUrl(path = '/') {
   if (hostname === 'admin.octoworkers.com') return path
   if (isCustomDomain) return `https://admin.octoworkers.com${path}`
+  // 로컬 개발: 어드민은 5174 포트에서 별도로 실행됨
+  if (hostname === 'localhost' || hostname === '127.0.0.1') {
+    return `http://localhost:5174${path}`
+  }
   return `/admin${path}`
 }
 

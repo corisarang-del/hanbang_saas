@@ -17,3 +17,7 @@ worker/public
 # Claude Code local files
 CLAUDE.local.md
 .claude/settings.local.json
+
+# 개발 작업 기록 (로컬 전용)
+docs/개발일지/
+docs/prompt/

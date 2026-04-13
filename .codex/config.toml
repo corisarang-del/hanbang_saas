@@ -1,6 +1,6 @@
-# 옥토워커스 — Codex project configuration
+# 한방SaaS — Codex project configuration
 
-model = "o4-mini"
+model = "codex-4-5"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 

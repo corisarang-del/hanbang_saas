@@ -54,7 +54,7 @@ authRoutes.post('/logout', async (c) => {
 // C-1: state 파라미터로 CSRF 방어
 authRoutes.get('/github', async (c) => {
   if (!githubConfigured(c.env)) {
-    return jsonError(c, 503, 'GitHub OAuth is not configured')
+    return jsonError(c, 503, 'GitHub OAuth is not configured. Set client credentials and an explicit allowlist first.')
   }
   const url = new URL(c.req.url)
   const redirectUri = `${url.origin}/api/auth/github/callback`
@@ -64,7 +64,7 @@ authRoutes.get('/github', async (c) => {
 
 authRoutes.get('/github/callback', async (c) => {
   if (!githubConfigured(c.env)) {
-    return jsonError(c, 503, 'GitHub OAuth is not configured')
+    return jsonError(c, 503, 'GitHub OAuth is not configured. Set client credentials and an explicit allowlist first.')
   }
 
   const code = c.req.query('code')

@@ -19,7 +19,7 @@ aiRoutes.post('/copy', zValidator('json', requestSchema), async (c) => {
     const settings = await getSiteSettings(c.env.DB)
     const suggestion = await generateCopySuggestion(c.env, settings, c.req.valid('json'))
     return c.json(suggestion)
-  } catch (error) {
-    return jsonError(c, 503, error instanceof Error ? error.message : 'AI Gateway request failed')
+  } catch {
+    return jsonError(c, 503, 'AI copy generation is unavailable right now.')
   }
 })

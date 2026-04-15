@@ -7,11 +7,19 @@ import { mediaCount } from '../med/repository'
 import { listPublishedPages, getPageBySlug } from '../pag/repository'
 import { getSiteSettings } from '../set/repository'
 
+function optionalTrimmedText(max: number) {
+  return z.string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : undefined))
+}
+
 const leadSchema = z.object({
-  name: z.string().min(2),
-  email: z.email(),
-  company: z.string().optional(),
-  message: z.string().optional(),
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(320).transform((value) => value.toLowerCase()),
+  company: optionalTrimmedText(120),
+  message: optionalTrimmedText(2000),
 })
 
 export const publicRoutes = new Hono<{ Bindings: AppBindings }>()

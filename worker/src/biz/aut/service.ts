@@ -20,6 +20,13 @@ type SessionPayload = {
   exp: number
 }
 
+function allowedGithubUsers(env: AppBindings) {
+  return (env.GITHUB_ALLOWED_USERS ?? '')
+    .split(',')
+    .map((user) => user.trim().toLowerCase())
+    .filter(Boolean)
+}
+
 export function loginConfigured(env: AppBindings) {
   return Boolean(env.ADMIN_LOGIN_EMAIL && env.ADMIN_LOGIN_PASSWORD && env.ADMIN_JWT_SECRET)
 }
@@ -90,7 +97,12 @@ export async function validateCredentials(env: AppBindings, email: string, passw
 }
 
 export function githubConfigured(env: AppBindings) {
-  return Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.ADMIN_JWT_SECRET)
+  return Boolean(
+    env.GITHUB_CLIENT_ID
+    && env.GITHUB_CLIENT_SECRET
+    && env.ADMIN_JWT_SECRET
+    && allowedGithubUsers(env).length > 0,
+  )
 }
 
 // C-1: OAuth state 생성
@@ -170,10 +182,5 @@ export async function fetchGithubUser(accessToken: string) {
 }
 
 export function isAllowedGithubUser(env: AppBindings, login: string) {
-  const allowed = (env.GITHUB_ALLOWED_USERS ?? '')
-    .split(',')
-    .map((u) => u.trim().toLowerCase())
-    .filter(Boolean)
-  if (allowed.length === 0) return true
-  return allowed.includes(login.toLowerCase())
+  return allowedGithubUsers(env).includes(login.toLowerCase())
 }

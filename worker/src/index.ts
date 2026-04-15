@@ -49,11 +49,11 @@ export function createApp() {
   app.use('/api/*', etag())
 
   // H-3: Rate Limiting (로그인, 리드, 이메일, AI)
-  app.use('/api/auth/login', rateLimit({ maxRequests: 10, windowSeconds: 60 }))
-  app.use('/api/auth/github', rateLimit({ maxRequests: 10, windowSeconds: 60 }))
-  app.use('/api/public/leads', rateLimit({ maxRequests: 5, windowSeconds: 60 }))
-  app.use('/api/admin/email/send', rateLimit({ maxRequests: 10, windowSeconds: 60 }))
-  app.use('/api/admin/ai/*', rateLimit({ maxRequests: 20, windowSeconds: 60 }))
+  app.use('/api/auth/login', rateLimit({ maxRequests: 10, windowSeconds: 60, dailyMaxRequests: 100, keyPrefix: 'auth-login' }))
+  app.use('/api/auth/github', rateLimit({ maxRequests: 10, windowSeconds: 60, dailyMaxRequests: 100, keyPrefix: 'auth-github' }))
+  app.use('/api/public/leads', rateLimit({ maxRequests: 5, windowSeconds: 60, dailyMaxRequests: 20, keyPrefix: 'public-leads' }))
+  app.use('/api/admin/email/send', rateLimit({ maxRequests: 10, windowSeconds: 60, dailyMaxRequests: 100, keyPrefix: 'admin-email-send' }))
+  app.use('/api/admin/ai/*', rateLimit({ maxRequests: 20, windowSeconds: 60, dailyMaxRequests: 200, keyPrefix: 'admin-ai' }))
 
   // API 요청 로깅 미들웨어
   app.use('/api/*', async (c, next) => {

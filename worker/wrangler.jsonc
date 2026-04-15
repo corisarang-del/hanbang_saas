@@ -65,7 +65,7 @@
     "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
     "AI_TEXT_MODEL": "@cf/meta/llama-3.1-8b-instruct-fast",
     "AI_EMBED_MODEL": "@cf/baai/bge-small-en-v1.5",
-    "GITHUB_ALLOWED_USERS": "",
+    "GITHUB_ALLOWED_USERS": "replace-with-github-username",
     "GITHUB_CLIENT_ID": ""
   },
   "d1_databases": [

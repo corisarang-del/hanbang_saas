@@ -24,6 +24,15 @@
 
 즉 현재 repo에서는 기획 문서만 만들고 끝내는 게 아니라, planning 문서에서 실제 `landing/admin/worker` 코드로 떨어지는 흐름을 의식해야 한다.
 
+현재 repo에서는 기본 planning 경로를 `socrates`로 본다.  
+다만 아래 경로는 상황에 따라 보조적으로 쓸 수 있다.
+
+- 아이디어가 너무 흐리면 `neurion -> socrates`
+- 요구사항을 줄이고 전제를 의심해야 하면 `doubt`
+- 랜딩이나 UI만 빨리 보고 싶으면 `harness`
+
+이 대안 경로의 운영 개념과 portable 기준은 `15-hanbang-portable-workflow.md`와 `guide.md`를 본다.
+
 ## 현재 repo에서 각 단계가 만드는 것
 
 ### 1. `/socrates`
@@ -203,3 +212,6 @@ Claude 원본 문서에는 웹앱 제작 흐름이 기획에서 끝나지 않고
 ## 다른 프로젝트에 적용할 때
 
 새 한방 SaaS나 다른 폴더에서 이 흐름을 쓰려면 `15-hanbang-portable-workflow.md`를 본다.
+
+실제로 따라치는 순서와 명령어 중심 가이드는 `guide.md`,  
+서비스별 플레이북은 `example-guide.md`를 본다.

@@ -5,6 +5,29 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
+
+// src/scaffold-replace.ts
+function replaceScaffoldContent(source, config) {
+  let result = source;
+  result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`);
+  result = result.replace(/admin\.example\.com/g, config.adminDomain);
+  result = result.replace(/app\.example\.com/g, `app.${config.appDomain}`);
+  result = result.replace(/example\.com/g, config.appDomain);
+  if (config.accountId) result = result.replace(/REPLACE_WITH_ACCOUNT_ID/g, config.accountId);
+  if (config.d1Id) result = result.replace(/REPLACE_WITH_D1_DATABASE_ID/g, config.d1Id);
+  if (config.d1StagingId) result = result.replace(/REPLACE_WITH_STAGING_D1_DATABASE_ID/g, config.d1StagingId);
+  if (config.imagesHash) {
+    result = result.replace(/REPLACE_WITH_IMAGES_DELIVERY_HASH/g, config.imagesHash);
+    result = result.replace(/REPLACE_WITH_STAGING_IMAGES_DELIVERY_HASH/g, config.imagesHash);
+  }
+  if (config.email) result = result.replace(/founder@example\.com/g, config.email);
+  result = result.replace(/한방SaaS/g, config.name);
+  result = result.replace(/HanbangSaaS/g, config.name);
+  result = result.replace(/hanbang-saas/g, config.slug);
+  return result;
+}
+
+// src/index.ts
 function createPrompt() {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   return {
@@ -72,28 +95,7 @@ function isBin(p) {
   return [".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".webp"].includes(path.extname(p).toLowerCase());
 }
 function replace(s, c) {
-  let r = s;
-  r = r.replace(/hanbang-saas/g, c.slug);
-  r = r.replace(/@hanbang-saas\//g, `@${c.scope}/`);
-  r = r.replace(/"hanbang-saas"/g, `"${c.slug}"`);
-  r = r.replace(/"hanbang-saas-staging"/g, `"${c.slug}-staging"`);
-  r = r.replace(/hanbang-saas-doc-index/g, `${c.slug}-doc-index`);
-  r = r.replace(/hanbang-saas-staging-doc-index/g, `${c.slug}-staging-doc-index`);
-  r = r.replace(/hanbang-saas-media/g, `${c.slug}-media`);
-  r = r.replace(/hanbang-saas-staging-media/g, `${c.slug}-staging-media`);
-  r = r.replace(/example\.com/g, c.appDomain);
-  r = r.replace(/admin\.example\.com/g, c.adminDomain);
-  if (c.accountId) r = r.replace(/REPLACE_WITH_ACCOUNT_ID/g, c.accountId);
-  if (c.d1Id) r = r.replace(/REPLACE_WITH_D1_DATABASE_ID/g, c.d1Id);
-  if (c.d1StagingId) r = r.replace(/REPLACE_WITH_STAGING_D1_DATABASE_ID/g, c.d1StagingId);
-  if (c.imagesHash) {
-    r = r.replace(/REPLACE_WITH_IMAGES_DELIVERY_HASH/g, c.imagesHash);
-    r = r.replace(/REPLACE_WITH_STAGING_IMAGES_DELIVERY_HASH/g, c.imagesHash);
-  }
-  if (c.email) r = r.replace(/founder@example\.com/g, c.email);
-  r = r.replace(/한방SaaS/g, c.name);
-  r = r.replace(/hanbang-saas/g, c.slug);
-  return r;
+  return replaceScaffoldContent(s, c);
 }
 function patchIndex(s, c) {
   let r = s;
@@ -337,7 +339,7 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
     sh("git init", target, true);
     if (await p.confirm("\uCD08\uAE30 \uCEE4\uBC0B \uC0DD\uC131?")) {
       sh("git add -A", target, true);
-      sh('git commit -m "Initial scaffold from \uC625\uD1A0\uC6CC\uCEE4\uC2A4 boilerplate"', target, true);
+      sh('git commit -m "Initial scaffold from \uD55C\uBC29SaaS boilerplate"', target, true);
       ok("\uCD08\uAE30 \uCEE4\uBC0B");
     }
     if (await p.confirm("GitHub \uB9AC\uD3EC\uC9C0\uD1A0\uB9AC\uB97C \uC0DD\uC131\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?", false)) {

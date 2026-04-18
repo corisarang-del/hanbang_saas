@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync, spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
+import { replaceScaffoldContent, type ScaffoldReplacementConfig } from './scaffold-replace'
 
 // ━━━ Prompt ━━━
 
@@ -67,7 +68,7 @@ function isBin(p: string) {
   return ['.png', '.jpg', '.jpeg', '.gif', '.ico', '.woff', '.woff2', '.ttf', '.webp'].includes(path.extname(p).toLowerCase())
 }
 
-interface Cfg {
+interface Cfg extends ScaffoldReplacementConfig {
   name: string; slug: string; scope: string
   appDomain: string; adminDomain: string; email: string
   accountId: string; d1Id: string; d1StagingId: string; imagesHash: string
@@ -75,28 +76,7 @@ interface Cfg {
 }
 
 function replace(s: string, c: Cfg): string {
-  let r = s
-  r = r.replace(/hanbang-saas/g, c.slug)
-  r = r.replace(/@hanbang-saas\//g, `@${c.scope}/`)
-  r = r.replace(/"hanbang-saas"/g, `"${c.slug}"`)
-  r = r.replace(/"hanbang-saas-staging"/g, `"${c.slug}-staging"`)
-  r = r.replace(/hanbang-saas-doc-index/g, `${c.slug}-doc-index`)
-  r = r.replace(/hanbang-saas-staging-doc-index/g, `${c.slug}-staging-doc-index`)
-  r = r.replace(/hanbang-saas-media/g, `${c.slug}-media`)
-  r = r.replace(/hanbang-saas-staging-media/g, `${c.slug}-staging-media`)
-  r = r.replace(/example\.com/g, c.appDomain)
-  r = r.replace(/admin\.example\.com/g, c.adminDomain)
-  if (c.accountId) r = r.replace(/REPLACE_WITH_ACCOUNT_ID/g, c.accountId)
-  if (c.d1Id) r = r.replace(/REPLACE_WITH_D1_DATABASE_ID/g, c.d1Id)
-  if (c.d1StagingId) r = r.replace(/REPLACE_WITH_STAGING_D1_DATABASE_ID/g, c.d1StagingId)
-  if (c.imagesHash) {
-    r = r.replace(/REPLACE_WITH_IMAGES_DELIVERY_HASH/g, c.imagesHash)
-    r = r.replace(/REPLACE_WITH_STAGING_IMAGES_DELIVERY_HASH/g, c.imagesHash)
-  }
-  if (c.email) r = r.replace(/founder@example\.com/g, c.email)
-  r = r.replace(/한방SaaS/g, c.name)
-  r = r.replace(/hanbang-saas/g, c.slug)
-  return r
+  return replaceScaffoldContent(s, c)
 }
 
 function patchIndex(s: string, c: Cfg): string {

@@ -22,6 +22,8 @@ CLAUDE.local.md
 .claude/settings.local.json
 
 # 개발 작업 기록 (로컬 전용)
+개발일지/
+프롬프트/
 docs/개발일지/
 docs/prompt/
 research.md

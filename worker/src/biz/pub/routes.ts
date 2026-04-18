@@ -53,8 +53,8 @@ publicRoutes.get('/pages/:slug', async (c) => {
 })
 
 publicRoutes.get('/releases', async (c) => {
-  const res = await fetch('https://api.github.com/repos/johunsang/octo-terminal-releases/releases', {
-    headers: { 'User-Agent': 'OctoTerminal', Accept: 'application/vnd.github+json' },
+  const res = await fetch('https://api.github.com/repos/corisarang-del/hanbang_saas/releases', {
+    headers: { 'User-Agent': 'HanbangSaaS', Accept: 'application/vnd.github+json' },
   })
   if (!res.ok) return c.json({ error: 'Failed to fetch releases' }, 502)
   const releases = (await res.json()) as Array<{

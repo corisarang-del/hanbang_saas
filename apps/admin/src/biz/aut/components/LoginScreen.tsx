@@ -29,11 +29,6 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         <span>Admin Login</span>
         <h1>한방SaaS 관리 콘솔</h1>
         <p>관리자 계정으로 로그인하세요.</p>
-        {window.location.hostname === 'localhost' && (
-          <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', margin: '4px 0 0' }}>
-            로컬: admin@local.dev / admin1234
-          </p>
-        )}
         <div className="form-grid">
           <a
             href="/api/auth/github"

@@ -137,4 +137,66 @@ describe('security hardening', () => {
 
     expect(response.status).toBe(400)
   })
+
+  it('uses a non-__Host cookie name for local HTTP admin login', async () => {
+    const app = createApp()
+    const response = await app.request(
+      'http://localhost/api/auth/login',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          email: 'admin@example.com',
+          password: 'password123',
+        }),
+      },
+      createEnv({
+        ADMIN_LOGIN_EMAIL: 'admin@example.com',
+        ADMIN_LOGIN_PASSWORD: 'password123',
+        ADMIN_JWT_SECRET: 'jwt-secret',
+      }),
+    )
+
+    expect(response.status).toBe(200)
+    const cookie = response.headers.get('set-cookie') ?? ''
+    expect(cookie).toContain('hanbang_saas_admin=')
+    expect(cookie).not.toContain('__Host-hanbang_saas_admin=')
+  })
+
+  it('hides upstream AI provider errors from clients', async () => {
+    const originalFetch = globalThis.fetch
+    const app = createApp()
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: { message: 'provider secret exploded' } }), {
+        status: 500,
+      })) as typeof fetch
+
+    try {
+      const response = await app.request(
+        'http://localhost/api/admin/ai/copy',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            objective: 'Launch a SaaS boilerplate',
+            audience: 'founders',
+            tone: 'practical',
+          }),
+        },
+        createEnv({
+          AI_GATEWAY_ACCOUNT_ID: 'acc',
+          AI_PROVIDER: 'workers-ai',
+          AI_MODEL: '@cf/meta/llama-3.1-8b-instruct',
+          AI_PROVIDER_API_KEY: 'token',
+        }),
+      )
+
+      expect(response.status).toBe(503)
+      await expect(response.json()).resolves.toEqual({
+        message: 'AI copy generation is unavailable right now.',
+      })
+    } finally {
+      globalThis.fetch = originalFetch
+    }
+  })
 })

@@ -9,9 +9,19 @@
 ```bash
 brew install node
 npm install -g pnpm@9.15.0
+which node
 node --version
 pnpm --version
 git --version
+```
+
+macOS에서 `pnpm dev`가 Rolldown native binding 코드 서명 오류로 실패하면 터미널이 Homebrew Node가 아닌 다른 Node를 먼저 잡는 상태인지 확인합니다. `which node`가 `/opt/homebrew/bin/node`가 아니면 아래처럼 PATH를 앞에 둔 뒤 새 터미널을 엽니다.
+
+```bash
+echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+which node
+node --version
 ```
 
 Cloudflare 배포까지 진행할 경우 Wrangler는 프로젝트 의존성 또는 `npx wrangler`로 실행합니다.

@@ -71,6 +71,42 @@
 
 ## 프론트엔드 관련
 
+### `pnpm dev`에서 Rolldown native binding 오류
+
+증상 예시:
+
+```text
+Cannot find native binding
+code signature ... not valid for use in process
+Node.js v24.14.0
+```
+
+이 경우 앱 코드 문제가 아니라 macOS에서 현재 터미널의 Node가 Rolldown native `.node` 파일을 로드하지 못하는 상태다. 이 저장소는 Homebrew Node로 검증한다.
+
+```bash
+which node
+node --version
+which pnpm
+pnpm --version
+```
+
+`which node`가 `/opt/homebrew/bin/node`가 아니면 Homebrew Node를 PATH 앞에 둔다.
+
+```bash
+echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+which node
+node --version
+pnpm dev
+```
+
+그래도 같은 오류가 나면 같은 터미널에서 의존성을 다시 설치한다.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
 ### Vite HMR 안 됨
 
 - `pnpm dev` 실행 순서: Worker가 먼저 떠야 프론트엔드 프록시가 동작

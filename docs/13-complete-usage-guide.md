@@ -2,6 +2,8 @@
 
 이 문서는 한방SaaS를 처음 접하는 개발자가 로컬 세팅부터 프로덕션 배포, 커스터마이징까지 모든 것을 순서대로 따라할 수 있도록 작성되었습니다.
 
+AI/Codex와 함께 개발하는 경우에는 [Codex + VibeLabs 스킬로 한방SaaS 사용하기](./14-codex-vibelabs-guide.md), [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md), [Portable 워크플로우](./16-hanbang-portable-workflow.md)를 함께 보면 됩니다. 보안 기준은 [2026-04 보안 하드닝](./03-security-hardening-2026-04.md)을 기준으로 확인합니다.
+
 ---
 
 ## 목차
@@ -32,6 +34,10 @@
 24. [프로젝트 이름 변경 (커스터마이징)](#24-프로젝트-이름-변경)
 25. [불필요한 모듈 제거](#25-불필요한-모듈-제거)
 26. [트러블슈팅](#26-트러블슈팅)
+27. [Codex + VibeLabs 스킬 가이드](./14-codex-vibelabs-guide.md)
+28. [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md)
+29. [한방 Portable 워크플로우](./16-hanbang-portable-workflow.md)
+30. [보안 하드닝 체크리스트](./03-security-hardening-2026-04.md)
 
 ---
 
@@ -243,6 +249,33 @@ curl -H "Authorization: Bearer cfut_xxxx" \
 
 ## 3. 로컬 환경 세팅
 
+### 처음 설치할 도구
+
+Mac 기준으로 Node.js와 pnpm이 없다면 먼저 설치합니다.
+
+```bash
+brew install node
+npm install -g pnpm@9.15.0
+node --version
+npm --version
+pnpm --version
+git --version
+```
+
+Cloudflare 배포나 원격 개발까지 할 경우 Wrangler 로그인도 확인합니다.
+
+```bash
+npx wrangler --version
+npx wrangler login
+npx wrangler whoami
+```
+
+이 저장소의 루트 `package.json`은 `pnpm@9.15.0`을 기준으로 합니다. pnpm 버전이 다르면 아래처럼 다시 맞춥니다.
+
+```bash
+npm install -g pnpm@9.15.0
+```
+
 ### 방법 1: 수동 세팅 (5분)
 
 ```bash
@@ -294,6 +327,7 @@ pnpm dev
 ### 방법 2: CLI 자동 세팅 (권장)
 
 ```bash
+cd /path/to/hanbang-saas
 node cli/dist/index.js
 ```
 
@@ -311,6 +345,32 @@ node cli/dist/index.js
 | 8 | D1 마이그레이션 (로컬 + 원격) |
 | 9 | Workers 시크릿 설정 |
 | 10 | 빌드 → 타입체크 → 테스트 → 배포 → 헬스체크 → Git → GitHub |
+
+다른 폴더에 새 프로젝트를 만들려면 CLI의 출력 디렉토리에 원하는 경로를 입력합니다.
+
+```text
+출력 디렉토리: ../my-saas
+출력 디렉토리: /Users/me/projects/my-saas
+```
+
+CLI 소스를 수정한 뒤 다시 빌드하려면 `cli` 폴더에서 별도로 의존성을 설치합니다.
+
+```bash
+cd /path/to/hanbang-saas/cli
+pnpm install
+node build.js
+node dist/index.js
+```
+
+새로 생성된 프로젝트에서는 치환된 스코프 기준으로 명령을 실행합니다.
+
+```bash
+cd /Users/me/projects/my-saas
+pnpm install
+cp worker/.dev.vars.example worker/.dev.vars
+pnpm --filter @my-scope/worker db:migrate:local
+pnpm dev
+```
 
 ---
 
@@ -689,7 +749,7 @@ Content-Type: application/json
 ```
 GITHUB_CLIENT_ID=<GitHub OAuth App Client ID>
 GITHUB_CLIENT_SECRET=<GitHub OAuth App Client Secret>
-GITHUB_ALLOWED_USERS=johunsang,coauthor    # 쉼표 구분
+GITHUB_ALLOWED_USERS=replace-with-github-username,coauthor    # 쉼표 구분
 ```
 
 **GitHub OAuth App 생성:**

@@ -74,6 +74,49 @@ staging 검증 권장:
 pnpm deploy:prod
 ```
 
+## Cloudflare placeholder 체크리스트
+
+배포 전에 [worker/wrangler.jsonc](../worker/wrangler.jsonc)의 placeholder를 실제 값으로 바꿉니다.
+
+| 항목 | production 기본값 | staging 기본값 | 확인 방법 |
+|------|-------------------|----------------|-----------|
+| Worker 이름 | `hanbang-saas` | `hanbang-saas-staging` | Cloudflare Workers 대시보드 |
+| `APP_DOMAIN` | `example.com` | `example.com` | 실제 랜딩 도메인으로 변경 |
+| `ADMIN_DOMAIN` | `admin.example.com` | `admin.example.com` | 실제 어드민 도메인으로 변경 |
+| `SAAS_DOMAIN` | `app.example.com` | `app.example.com` | 앱/CMS 도메인으로 변경 |
+| `CLOUDFLARE_ACCOUNT_ID` | `REPLACE_WITH_ACCOUNT_ID` | `REPLACE_WITH_ACCOUNT_ID` | `npx wrangler whoami` |
+| `APP_KV` id | `REPLACE_WITH_KV_NAMESPACE_ID` | `REPLACE_WITH_KV_NAMESPACE_ID` | `npx wrangler kv namespace create APP_KV` |
+| D1 id | `REPLACE_WITH_D1_DATABASE_ID` | `REPLACE_WITH_STAGING_D1_DATABASE_ID` | `npx wrangler d1 create ...` |
+| `ADMIN_ALLOWED_EMAILS` | `founder@example.com` | `founder@example.com` | 운영자 이메일 목록 |
+| `ADMIN_LOGIN_EMAIL` | `founder@example.com` | `founder@example.com` | 세션 로그인 계정 |
+| `GITHUB_ALLOWED_USERS` | `replace-with-github-username` | `replace-with-github-username` | GitHub OAuth 허용 계정 |
+| `GITHUB_CLIENT_ID` | 빈 문자열 | 빈 문자열 | GitHub OAuth 사용 시 Client ID |
+
+필수 Worker secret은 환경별로 따로 넣습니다.
+
+```bash
+cd worker
+
+# production
+printf '%s' 'your-password' | npx wrangler secret put ADMIN_LOGIN_PASSWORD
+printf '%s' 'your-48-char-random-secret' | npx wrangler secret put ADMIN_JWT_SECRET
+
+# staging
+printf '%s' 'your-staging-password' | npx wrangler secret put ADMIN_LOGIN_PASSWORD --env staging
+printf '%s' 'your-staging-48-char-random-secret' | npx wrangler secret put ADMIN_JWT_SECRET --env staging
+```
+
+선택 기능을 쓸 때만 추가합니다.
+
+```bash
+printf '%s' 'your-ai-provider-key' | npx wrangler secret put AI_PROVIDER_API_KEY
+printf '%s' 'your-images-api-token' | npx wrangler secret put CLOUDFLARE_IMAGES_API_TOKEN
+printf '%s' 'your-resend-key' | npx wrangler secret put RESEND_API_KEY
+printf '%s' 'your-github-client-secret' | npx wrangler secret put GITHUB_CLIENT_SECRET
+```
+
+GitHub OAuth는 `GITHUB_ALLOWED_USERS`가 비어 있으면 시작하지 않습니다. OAuth를 쓰지 않을 때는 그대로 두고, 쓸 때는 production과 staging 모두에서 allowlist와 client id/secret을 맞춥니다.
+
 ## GitHub Secrets
 
 필수:

@@ -2,11 +2,34 @@
 
 ## CLI로 자동 세팅 (권장)
 
+### 0. 도구 설치
+
+처음 실행하는 Mac에서는 Node.js와 pnpm부터 맞춥니다.
+
 ```bash
+brew install node
+npm install -g pnpm@9.15.0
+node --version
+pnpm --version
+git --version
+```
+
+Cloudflare 배포까지 진행할 경우 Wrangler는 프로젝트 의존성 또는 `npx wrangler`로 실행합니다.
+
+```bash
+npx wrangler --version
+npx wrangler login
+```
+
+### 1. 현재 보일러플레이트에서 새 프로젝트 생성
+
+```bash
+cd /path/to/hanbang-saas
 node cli/dist/index.js
 ```
 
 10단계 대화형 CLI가 서버 세팅부터 배포까지 전부 처리합니다.
+출력 디렉토리에 `../my-saas` 또는 `/Users/me/projects/my-saas`처럼 다른 폴더를 입력하면 해당 위치에 새 프로젝트를 생성합니다.
 
 | 단계 | 내용 |
 |------|------|
@@ -23,6 +46,19 @@ node cli/dist/index.js
 
 ## 수동 세팅
 
+### 같은 저장소에서 바로 실행
+
+```bash
+cd /path/to/hanbang-saas
+pnpm install
+cp worker/.dev.vars.example worker/.dev.vars
+# worker/.dev.vars 편집
+pnpm --filter @hanbang-saas/worker db:migrate:local
+pnpm dev
+```
+
+### 다른 폴더에 복사해서 실행
+
 ```bash
 git clone <this-repo> my-project
 cd my-project
@@ -31,6 +67,25 @@ cp worker/.dev.vars.example worker/.dev.vars
 # .dev.vars 편집
 pnpm --filter @hanbang-saas/worker db:migrate:local
 pnpm dev
+```
+
+처음 실행 전 최소로 채울 값:
+
+```bash
+# worker/.dev.vars
+ADMIN_LOGIN_PASSWORD=your-local-password
+ADMIN_JWT_SECRET=your-random-secret-at-least-48-characters
+GITHUB_ALLOWED_USERS=your-github-username
+```
+
+AI, Images, Email을 쓰는 경우에만 아래 값을 추가로 채웁니다.
+
+```bash
+AI_PROVIDER_API_KEY=your-ai-key
+CLOUDFLARE_IMAGES_API_TOKEN=your-images-token
+RESEND_API_KEY=your-resend-key
+GITHUB_CLIENT_ID=your-github-oauth-client-id
+GITHUB_CLIENT_SECRET=your-github-oauth-client-secret
 ```
 
 개발 포트:

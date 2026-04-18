@@ -6,12 +6,27 @@
 
 ## 실행
 
-```bash
-# 프로젝트 내에서
-node cli/dist/index.js
+### 현재 보일러플레이트에서 바로 실행
 
-# 또는 빌드 후
-cd cli && node build.js && node dist/index.js
+```bash
+cd /path/to/hanbang-saas
+node cli/dist/index.js
+```
+
+CLI가 묻는 출력 디렉토리에 상대 경로나 절대 경로를 넣을 수 있습니다.
+
+```text
+출력 디렉토리: ../my-saas
+출력 디렉토리: /Users/me/projects/my-saas
+```
+
+### CLI 소스를 수정한 뒤 다시 실행
+
+```bash
+cd /path/to/hanbang-saas/cli
+pnpm install
+node build.js
+node dist/index.js
 ```
 
 ## 사전 요구사항
@@ -29,6 +44,23 @@ cd cli && node build.js && node dist/index.js
 ### 1단계: 사전 요구사항 확인
 
 Node.js, pnpm, git 버전을 확인합니다. pnpm이 없으면 `npm install -g pnpm`으로 자동 설치합니다.
+
+처음 설치 예시:
+
+```bash
+brew install node
+npm install -g pnpm@9.15.0
+node --version
+pnpm --version
+git --version
+```
+
+Cloudflare 배포까지 진행하려면 로그인 상태도 먼저 확인할 수 있습니다.
+
+```bash
+npx wrangler whoami
+npx wrangler login
+```
 
 ### 2단계: Cloudflare 로그인
 
@@ -63,6 +95,8 @@ Node.js, pnpm, git 버전을 확인합니다. pnpm이 없으면 `npm install -g 
 - `hanbang-saas` → 프로젝트 슬러그
 - `@hanbang-saas/` → `@스코프/`
 - `example.com` → 실제 도메인
+- `admin.example.com` → 어드민 도메인
+- `app.example.com` → `app.{앱 도메인}`
 - `REPLACE_WITH_*` → 입력한 Cloudflare ID
 - `한방SaaS` → 프로젝트 이름
 - `founder@example.com` → 관리자 이메일
@@ -123,6 +157,26 @@ node build.js
 ```
 
 빌드 결과: `cli/dist/index.js` (단일 번들, Node.js 20+)
+
+루트 `pnpm install`은 앱과 worker 개발 의존성 설치용입니다. CLI 소스를 수정해서 다시 번들링할 때는 `cli` 폴더에서 별도로 `pnpm install`을 실행합니다.
+
+## 새 프로젝트 생성 후 첫 명령
+
+CLI가 만든 새 프로젝트 폴더로 들어가서 아래 순서로 확인합니다.
+
+```bash
+cd /Users/me/projects/my-saas
+pnpm install
+cp worker/.dev.vars.example worker/.dev.vars
+pnpm --filter @your-scope/worker db:migrate:local
+pnpm dev
+```
+
+`@your-scope/worker`는 CLI에서 입력한 패키지 스코프에 맞춰 이미 치환됩니다. 예를 들어 스코프를 `acme`로 입력했다면 아래처럼 실행합니다.
+
+```bash
+pnpm --filter @acme/worker db:migrate:local
+```
 
 ## 디렉토리 구조
 

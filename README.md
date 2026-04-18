@@ -17,9 +17,29 @@ Cloudflare 중심으로 바로 시작할 수 있는 SaaS 보일러플레이트�
 
 ## 빠른 시작
 
+### 처음 설치
+
+macOS에서 Node.js와 pnpm이 없다면 먼저 설치합니다.
+
+```bash
+brew install node
+npm install -g pnpm@9.15.0
+node --version
+pnpm --version
+```
+
+이 저장소는 `pnpm@9.15.0` 기준입니다. 다른 버전을 쓰고 있으면 아래처럼 맞춥니다.
+
+```bash
+npm install -g pnpm@9.15.0
+```
+
+### 현재 저장소에서 바로 실행
+
 ```bash
 pnpm install
 cp worker/.dev.vars.example worker/.dev.vars
+# worker/.dev.vars 값 편집
 pnpm --filter @hanbang-saas/worker db:migrate:local
 pnpm dev
 ```
@@ -35,6 +55,39 @@ pnpm dev:remote
 - Landing: `http://localhost:5173`
 - Admin: `http://localhost:5174`
 - Worker API: `http://localhost:8787`
+
+### 다른 폴더에 새 프로젝트로 생성
+
+이 저장소를 그대로 템플릿처럼 쓰려면 CLI를 실행합니다.
+
+```bash
+cd /path/to/hanbang-saas
+node cli/dist/index.js
+```
+
+CLI가 묻는 출력 디렉토리에 `/Users/me/projects/my-saas`처럼 다른 폴더를 입력하면, 그 위치에 새 프로젝트가 생성됩니다.
+
+CLI를 수정한 뒤 다시 빌드해야 하면 `cli` 폴더에서 의존성을 설치하고 번들 파일을 만듭니다.
+
+```bash
+cd /path/to/hanbang-saas/cli
+pnpm install
+node build.js
+node dist/index.js
+```
+
+수동으로 다른 폴더에서 시작하려면 복사 후 프로젝트 루트에서 같은 초기화 명령을 실행합니다.
+
+```bash
+git clone https://github.com/corisarang-del/hanbang_saas my-saas
+cd my-saas
+pnpm install
+cp worker/.dev.vars.example worker/.dev.vars
+pnpm --filter @hanbang-saas/worker db:migrate:local
+pnpm dev
+```
+
+배포 전에는 [배포 가이드](./docs/02-deployments.md)의 Cloudflare placeholder 체크리스트를 먼저 끝냅니다.
 
 ## 구조
 
@@ -128,6 +181,11 @@ pnpm deploy:prod
 - [프론트엔드 가이드](./docs/10-frontend.md)
 - [템플릿 가이드](./docs/11-templates.md)
 - [트러블슈팅 & 주의사항](./docs/12-troubleshooting.md)
+- [완전 사용 가이드](./docs/13-complete-usage-guide.md)
+- [Codex + VibeLabs 스킬 가이드](./docs/14-codex-vibelabs-guide.md)
+- [Socrates 보일러플레이트 워크플로우](./docs/15-socrates-boilerplate-workflow.md)
+- [한방 보일러플레이트 Portable 워크플로우](./docs/16-hanbang-portable-workflow.md)
+- [보안 하드닝 체크리스트](./docs/03-security-hardening-2026-04.md)
 
 ## 바로 알아둘 점
 

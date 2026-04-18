@@ -7,6 +7,11 @@ import { execSync, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 
 // src/scaffold-replace.ts
+function resolveScaffoldSource(bundleDir) {
+  const parts = bundleDir.replace(/[\\/]+$/, "").split(/[\\/]/);
+  const rootParts = parts.slice(0, -2);
+  return rootParts.join("/") || "/";
+}
 function replaceScaffoldContent(source, config) {
   let result = source;
   result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`);
@@ -196,10 +201,11 @@ async function main() {
         p.close();
         process.exit(0);
       }
+      fs.rmSync(target, { recursive: true, force: true });
     }
     step(5, TOTAL, "\uD30C\uC77C \uBCF5\uC0AC + \uCEE4\uC2A4\uD130\uB9C8\uC774\uC9D5");
     const cfg = { name, slug, scope, appDomain, adminDomain, email, accountId, d1Id: "", d1StagingId: "", imagesHash: "", ext, agt, vec, aid };
-    const src = path.resolve(import.meta.dirname, "..");
+    const src = resolveScaffoldSource(import.meta.dirname);
     const files = walk(src, "");
     let cnt = 0;
     for (const rel of files) {

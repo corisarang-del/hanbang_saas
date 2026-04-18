@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync, spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { replaceScaffoldContent, type ScaffoldReplacementConfig } from './scaffold-replace'
+import { replaceScaffoldContent, resolveScaffoldSource, type ScaffoldReplacementConfig } from './scaffold-replace'
 
 // ━━━ Prompt ━━━
 
@@ -194,6 +194,7 @@ async function main() {
 
     if (fs.existsSync(target) && fs.readdirSync(target).length > 0) {
       if (!(await p.confirm(`${target} 존재합니다. 덮어쓰시겠습니까?`, false))) { p.close(); process.exit(0) }
+      fs.rmSync(target, { recursive: true, force: true })
     }
 
     // ━━━ 5. 파일 복사 ━━━
@@ -201,7 +202,7 @@ async function main() {
     step(5, TOTAL, '파일 복사 + 커스터마이징')
 
     const cfg: Cfg = { name, slug, scope, appDomain, adminDomain, email, accountId, d1Id: '', d1StagingId: '', imagesHash: '', ext, agt, vec, aid }
-    const src = path.resolve(import.meta.dirname, '..')
+    const src = resolveScaffoldSource(import.meta.dirname)
     const files = walk(src, '')
     let cnt = 0
 

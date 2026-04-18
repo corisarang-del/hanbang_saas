@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { replaceScaffoldContent } from '../../cli/src/scaffold-replace'
+import { replaceScaffoldContent, resolveScaffoldSource } from '../../cli/src/scaffold-replace'
 
 const config = {
   name: 'Acme SaaS',
@@ -15,6 +15,13 @@ const config = {
 }
 
 describe('CLI scaffold replacement', () => {
+  it('resolves_project_root_when_running_from_bundled_cli_dist', () => {
+    const projectRoot = '/repo/hanbang-saas'
+    const bundleDir = `${projectRoot}/cli/dist`
+
+    expect(resolveScaffoldSource(bundleDir)).toBe(projectRoot)
+  })
+
   it('preserves_package_scope_when_slug_and_scope_are_different', () => {
     const result = replaceScaffoldContent(
       '"@hanbang-saas/worker" imports @hanbang-saas/com from hanbang-saas',
@@ -33,4 +40,3 @@ describe('CLI scaffold replacement', () => {
     expect(result).toBe('APP_DOMAIN=acme.io\nADMIN_DOMAIN=console.acme.io\nSAAS_DOMAIN=app.acme.io')
   })
 })
-

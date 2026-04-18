@@ -11,6 +11,12 @@ export interface ScaffoldReplacementConfig {
   imagesHash: string
 }
 
+export function resolveScaffoldSource(bundleDir: string): string {
+  const parts = bundleDir.replace(/[\\/]+$/, '').split(/[\\/]/)
+  const rootParts = parts.slice(0, -2)
+  return rootParts.join('/') || '/'
+}
+
 export function replaceScaffoldContent(source: string, config: ScaffoldReplacementConfig): string {
   let result = source
   result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`)
@@ -30,4 +36,3 @@ export function replaceScaffoldContent(source: string, config: ScaffoldReplaceme
   result = result.replace(/hanbang-saas/g, config.slug)
   return result
 }
-

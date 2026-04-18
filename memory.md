@@ -96,7 +96,7 @@ pnpm check
 # apps/landing, apps/admin, worker tsc --noEmit 통과
 
 pnpm build
-# landing/admin Cloudflare build 통과
+# landing/admin Cloudflare build 통과, Vite esbuild deprecation warning 제거 확인
 ```
 
 추가 검색 검증:
@@ -116,7 +116,7 @@ pnpm build
 
 주의:
 
-- `pnpm build`에서 Vite가 `vite:react-swc`의 `esbuild` 옵션 deprecation warning을 출력하지만 빌드는 통과한다.
+- `apps/landing/vite.config.ts`, `apps/admin/vite.config.ts`에서 React SWC build 경로를 조정해 Vite `esbuild` 옵션 deprecation warning을 제거했다.
 - `node cli/build.js`는 sandbox 네트워크에서 `npx esbuild` 조회가 막힐 수 있다. 이미 설치된 root esbuild 바이너리로 같은 옵션의 번들을 생성했던 이력이 있다.
 
 ## 테스트 규칙
@@ -170,12 +170,10 @@ diff -u AGENTS.md CLAUDE.md
 
 우선순위는 아래다.
 
-1. 이번 `memory.md`와 `NEXT_SESSION_HANDOFF.md` 업데이트를 확인하고 필요하면 별도 커밋한다.
-2. 원격 저장소에 아직 push하지 않았다면 최근 5개 커밋과 기록 커밋을 push한다.
-3. 배포 전 `worker/wrangler.jsonc` placeholder를 실제 Cloudflare 값으로 채운다.
-4. Cloudflare secret을 production/staging 각각 주입한다.
-5. Vite `vite:react-swc`의 `esbuild` 옵션 deprecation warning을 정리한다.
-6. 실제 도메인이 확정되면 `example.com`, `admin.example.com`, `app.example.com` placeholder와 routes 주석을 운영값으로 바꾼다.
+1. GitHub push는 `origin`을 `https://github.com/corisarang-del/hanbang_saas.git`로 맞춘 상태에서 재시도한다. 현재 HTTPS 인증이 없어 `fatal: could not read Username for 'https://github.com': Device not configured`로 막혔다.
+2. 배포 전 `worker/wrangler.jsonc` placeholder를 실제 Cloudflare 값으로 채운다.
+3. Cloudflare secret을 production/staging 각각 주입한다.
+4. 실제 도메인이 확정되면 `example.com`, `admin.example.com`, `app.example.com` placeholder와 routes 주석을 운영값으로 바꾼다.
 
 ## 주의할 점
 

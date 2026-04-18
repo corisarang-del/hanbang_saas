@@ -6,61 +6,128 @@
 cd /Users/apple/Desktop/coding/hanbang/octoworkers
 ```
 
-## 현재 작업 요약
+## 현재 상태
 
-한방SaaS 리브랜딩과 보안/워크플로우 업그레이드는 코드와 문서에 반영된 상태다. 핵심 이름은 `한방SaaS`, `HanbangSaaS`, `hanbang-saas`, `@hanbang-saas/*`, `create-hanbang-saas`로 맞췄다.
+한방SaaS 리브랜딩, 보안 하드닝, CLI 스캐폴딩 수정, 설치/배포 문서 보강은 기능별 커밋까지 끝난 상태다.
 
-남은 핵심 작업은 변경 리뷰와 커밋 준비다. 이번 세션에서 Homebrew Node와 `pnpm@9.15.0`을 준비해 테스트, 타입 체크, 빌드를 통과시켰다.
+핵심 이름은 아래로 고정했다.
 
-## 먼저 확인할 것
+- `한방SaaS`
+- `HanbangSaaS`
+- `hanbang-saas`
+- `@hanbang-saas/*`
+- `create-hanbang-saas`
+- GitHub: `https://github.com/corisarang-del/hanbang_saas`
+
+실제 운영 도메인은 아직 확정하지 않았고, `example.com`, `admin.example.com`, `app.example.com` placeholder를 유지한다.
+
+## 최근 커밋
+
+```text
+7389837 docs: add session handoff records
+ccafd54 docs: document setup and Cloudflare placeholders
+c2e4d08 fix: preserve CLI scaffold scope replacements
+10a734a security: harden auth quotas and public inputs
+ba3d47a chore: rebrand workspace to HanbangSaaS
+```
+
+새 세션에서는 먼저 아래로 워크트리 상태를 확인한다.
 
 ```bash
 git status --short
+git log --oneline -8
+```
+
+## 먼저 확인할 것
+
+Node와 pnpm은 이전 세션에서 설치했다.
+
+```bash
 command -v node
 command -v npm
 command -v pnpm
+node --version
+pnpm --version
 ```
 
-검증을 다시 확인하려면 아래 순서로 실행한다.
+마지막으로 확인된 값:
+
+- `node`: `v25.9.0`
+- `npm`: `11.12.1`
+- `pnpm`: `9.15.0`
+- `corepack`: Homebrew Node 배포에서 확인되지 않음
+
+`rg`도 확인되지 않아 검색은 `find`/`grep`으로 대체했다.
+
+## 검증 명령
+
+다음 순서로 fresh run 한다.
 
 ```bash
 pnpm --filter @hanbang-saas/worker test
 pnpm check
 pnpm build
-rg "octoworkers|Octoworkers|옥토워커스|@octoworkers" . -g '!node_modules' -g '!.git'
 ```
 
-## 이미 확인된 것
+마지막 검증 결과:
 
-- 기존 브랜드 잔존 문자열 검색은 최종 결과가 없었다.
-- 옛 개인값, 실제 도메인, 옛 GitHub 링크, 원본 ZIP 특화 문자열 검색도 최종 결과가 없었다.
-- 루트 `AGENTS.md`와 `CLAUDE.md` diff는 결과가 없었다.
-- 하위 `apps/admin`, `apps/landing`, `packages/com`, `worker`의 AGENTS/CLAUDE 쌍도 동기화되어 있다.
-- `pnpm --filter @hanbang-saas/worker test`는 2개 파일, 48개 테스트 통과 상태다.
-- `pnpm check`는 landing, admin, worker 타입 체크 통과 상태다.
-- `pnpm build`는 landing/admin Cloudflare 빌드 통과 상태다.
+- `pnpm --filter @hanbang-saas/worker test`: 4개 파일, 51개 테스트 통과
+- `pnpm check`: landing, admin, worker 타입 체크 통과
+- `pnpm build`: landing/admin Cloudflare 빌드 통과
 
-## 주요 변경 파일
+`pnpm build`는 통과하지만 Vite가 `vite:react-swc`의 `esbuild` 옵션 deprecation warning을 출력한다.
 
-- `package.json`, `pnpm-lock.yaml`, 각 패키지 `package.json`
-- `.github/workflows/ci.yml`
-- `.github/workflows/deploy-staging.yml`
-- `.github/workflows/deploy-production.yml`
-- `worker/wrangler.jsonc`
-- `worker/src/com/rate-limit.ts`
-- `worker/src/index.ts`
-- `worker/src/biz/aut/service.ts`
-- `worker/src/biz/aut/routes.ts`
-- `worker/src/biz/pub/routes.ts`
-- `worker/src/biz/aid/routes.ts`
-- `worker/test/security.test.ts`
-- `README.md`
-- `docs/03-security-hardening-2026-04.md`
-- `docs/14-codex-vibelabs-guide.md`
-- `docs/15-socrates-boilerplate-workflow.md`
-- `docs/16-hanbang-portable-workflow.md`
-- `docs/planning/README.md`
-- `docs/planning/00-project-brief.md`
+## 검색 검증
+
+`rg`가 없으면 아래 명령을 쓴다.
+
+```bash
+find . -name node_modules -prune -o -path './.git' -prune -o -path './worker/public' -prune -o -type f -print0 | xargs -0 grep -nE 'johunsang|hanbang-saas\.com|admin\.hanbang-saas|app\.hanbang-saas|github.com/hanbang-saas|github.com/johunsang|johunsang@gmail|octo-terminal|OctoTerminal|fireauto|한방 SaaS'
+
+find . -name node_modules -prune -o -path './.git' -prune -o -path './worker/public' -prune -o -type f -print0 | xargs -0 grep -nE 'octoworkers|Octoworkers|옥토워커스|@octoworkers'
+
+grep -R "admin1234\\|admin@local.dev" -n apps worker/public --exclude-dir=node_modules
+
+diff -u AGENTS.md CLAUDE.md
+```
+
+마지막 검색 결과:
+
+- 개인값/실도메인/옛 링크 검색 결과 없음
+- `admin@local.dev`, `admin1234` 앱/빌드 산출물 검색 결과 없음
+- `AGENTS.md` / `CLAUDE.md` diff 없음
+- 옛 브랜드 검색은 이 인수인계 문서의 로컬 경로와 검색 예시만 의도적으로 잡힐 수 있음
+
+## 주요 변경 요약
+
+- 리브랜딩:
+  - workspace, package, imports, workflows, docs, migrations를 `hanbang-saas` 기준으로 변경
+- 보안:
+  - daily quota와 key prefix 추가
+  - GitHub OAuth allowlist 필수화
+  - public lead trim/길이 제한/email lowercase 적용
+  - AI provider 실패 메시지 일반화
+  - 로컬/HTTPS 쿠키명 분리
+  - 로그인 화면 샘플 credential 노출 제거
+- CLI:
+  - `create-hanbang-saas` 이름 적용
+  - `cli/src/scaffold-replace.ts` 추가
+  - scope와 slug가 다를 때 scope 보존
+  - custom admin domain 치환 보존
+  - `cli/dist/index.js` 재생성
+- 문서:
+  - 다른 폴더/새 프로젝트에서 처음 실행하는 설치법과 명령어 보강
+  - Cloudflare placeholder 체크리스트와 secret 주입 명령 추가
+  - Codex/VibeLabs, Socrates, portable workflow, planning 문서 추가
+
+## 다음에 할 일
+
+1. 이 `memory.md`와 `NEXT_SESSION_HANDOFF.md` 업데이트를 확인하고 필요하면 별도 커밋한다.
+2. 원격 저장소에 아직 push하지 않았다면 최근 커밋들을 push한다.
+3. 배포 전 `worker/wrangler.jsonc`의 placeholder를 실제 Cloudflare 값으로 채운다.
+4. production/staging Worker secret을 각각 주입한다.
+5. Vite `vite:react-swc` deprecation warning을 정리한다.
+6. 실제 운영 도메인이 확정되면 `example.com`, `admin.example.com`, `app.example.com`과 routes 주석을 운영값으로 바꾼다.
 
 ## 실패 시 처리 기준
 
@@ -68,7 +135,7 @@ rg "octoworkers|Octoworkers|옥토워커스|@octoworkers" . -g '!node_modules' -
 - 내부 collaborator mock을 늘리지 않는다.
 - DB, third-party HTTP, network, clock 같은 boundary만 fake/mock한다.
 - 실패 원인이 리브랜딩 문자열이면 코드/문서/fixture/seed 중 어디서 온 값인지 먼저 분리한다.
-- 검증 통과 전에는 추가 기능을 얹지 않는다.
+- 수정 전에는 가능한 한 실패 behavior test를 먼저 보강한다.
 
 ## 기록 위치
 

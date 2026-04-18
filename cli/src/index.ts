@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync, spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
-import { replaceScaffoldContent, resolveScaffoldSource, type ScaffoldReplacementConfig } from './scaffold-replace'
+import { replaceScaffoldContent, resolveScaffoldSource, shouldCopyScaffoldFile, type ScaffoldReplacementConfig } from './scaffold-replace'
 
 // ━━━ Prompt ━━━
 
@@ -57,6 +57,7 @@ function walk(dir: string, base: string): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = path.join(base, e.name)
     if (rel.split(path.sep).some((p) => SKIP_DIRS.has(p))) continue
+    if (!shouldCopyScaffoldFile(rel)) continue
     if (SKIP_FILES.has(rel) || rel.startsWith(path.join('worker', 'public'))) continue
     if (e.isDirectory()) out.push(...walk(path.join(dir, e.name), rel))
     else out.push(rel)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { replaceScaffoldContent, resolveScaffoldSource } from '../../cli/src/scaffold-replace'
+import { replaceScaffoldContent, resolveScaffoldSource, shouldCopyScaffoldFile } from '../../cli/src/scaffold-replace'
 
 const config = {
   name: 'Acme SaaS',
@@ -20,6 +20,15 @@ describe('CLI scaffold replacement', () => {
     const bundleDir = `${projectRoot}/cli/dist`
 
     expect(resolveScaffoldSource(bundleDir)).toBe(projectRoot)
+  })
+
+  it('excludes_boilerplate_only_records_and_cli_tests_from_generated_projects', () => {
+    expect(shouldCopyScaffoldFile('worker/test/security.test.ts')).toBe(true)
+    expect(shouldCopyScaffoldFile('memory.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('NEXT_SESSION_HANDOFF.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('개발일지/CLI scaffold 원본 경로 오류 수정.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('프롬프트/CLI 실행 중 worker dev vars 생성 실패 문의.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('worker/test/cli-replacement.test.ts')).toBe(false)
   })
 
   it('preserves_package_scope_when_slug_and_scope_are_different', () => {

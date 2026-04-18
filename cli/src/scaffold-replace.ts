@@ -17,6 +17,14 @@ export function resolveScaffoldSource(bundleDir: string): string {
   return rootParts.join('/') || '/'
 }
 
+export function shouldCopyScaffoldFile(relPath: string): boolean {
+  const normalized = relPath.replace(/\\/g, '/')
+  if (normalized === 'memory.md' || normalized === 'NEXT_SESSION_HANDOFF.md') return false
+  if (normalized.startsWith('개발일지/') || normalized.startsWith('프롬프트/')) return false
+  if (normalized === 'worker/test/cli-replacement.test.ts') return false
+  return true
+}
+
 export function replaceScaffoldContent(source: string, config: ScaffoldReplacementConfig): string {
   let result = source
   result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`)

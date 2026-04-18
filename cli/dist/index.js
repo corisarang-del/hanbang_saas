@@ -12,6 +12,13 @@ function resolveScaffoldSource(bundleDir) {
   const rootParts = parts.slice(0, -2);
   return rootParts.join("/") || "/";
 }
+function shouldCopyScaffoldFile(relPath) {
+  const normalized = relPath.replace(/\\/g, "/");
+  if (normalized === "memory.md" || normalized === "NEXT_SESSION_HANDOFF.md") return false;
+  if (normalized.startsWith("\uAC1C\uBC1C\uC77C\uC9C0/") || normalized.startsWith("\uD504\uB86C\uD504\uD2B8/")) return false;
+  if (normalized === "worker/test/cli-replacement.test.ts") return false;
+  return true;
+}
 function replaceScaffoldContent(source, config) {
   let result = source;
   result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`);
@@ -90,6 +97,7 @@ function walk(dir, base) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = path.join(base, e.name);
     if (rel.split(path.sep).some((p) => SKIP_DIRS.has(p))) continue;
+    if (!shouldCopyScaffoldFile(rel)) continue;
     if (SKIP_FILES.has(rel) || rel.startsWith(path.join("worker", "public"))) continue;
     if (e.isDirectory()) out.push(...walk(path.join(dir, e.name), rel));
     else out.push(rel);

@@ -30,6 +30,29 @@
 - `--local`은 `.wrangler/` 안에 SQLite 생성, `--remote`는 실제 Cloudflare D1 수정
 - **주의**: `--remote` 마이그레이션은 되돌릴 수 없음 — additive 방식 유지 권장
 
+### `no such table: site_settings`
+
+증상 예시:
+
+```text
+Error: no such table: site_settings: SQLITE_ERROR
+GET /api/public/bootstrap 500 Internal Server Error
+```
+
+로컬 D1에 기본 마이그레이션이 적용되지 않은 상태다. 새 프로젝트 폴더에서 아래 명령을 실행한다.
+
+```bash
+pnpm --filter @your-scope/worker db:migrate:local
+```
+
+스코프를 `imsolo`로 입력했다면 실제 명령은 아래처럼 된다.
+
+```bash
+pnpm --filter @imsolo/worker db:migrate:local
+```
+
+마이그레이션 후 실행 중인 `pnpm dev`를 재시작한다. 그래도 같은 오류가 나면 `worker/wrangler.jsonc`의 D1 binding 이름이 `DB`인지 확인한다.
+
 ### KV 네임스페이스 ID
 
 - `wrangler kv namespace create` 후 출력되는 `id`를 `wrangler.jsonc`의 `kv_namespaces[].id`에 수동 반영해야 함
@@ -184,6 +207,7 @@ pnpm dev
 ### pnpm workspace 의존성
 
 - `@hanbang-saas/com`은 `workspace:*`로 참조 — 로컬 패키지
+- CLI로 생성한 새 프로젝트에서는 입력한 스코프에 맞춰 `@your-scope/com` 형태로 치환됨
 - npm publish 시 `workspace:*`를 실제 버전으로 바꿔야 함 (현재 private이므로 해당 없음)
 
 ### wrangler.jsonc는 JSONC

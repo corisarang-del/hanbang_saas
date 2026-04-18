@@ -159,9 +159,9 @@ Browser
         /api/admin/ext        → ext/ (KV/R2/WS 예제)
     → API 로깅 미들웨어 → 모든 /api/* 요청을 api_logs 테이블에 자동 기록
     → * → serveBoundAsset (SPA 정적자산)
-        → admin.hanbang-saas.com → /admin/index.html
-        → app.hanbang-saas.com   → /landing/index.html (PageListView)
-        → hanbang-saas.com       → /landing/index.html
+        → admin.example.com → /admin/index.html
+        → app.example.com   → /landing/index.html (PageListView)
+        → example.com       → /landing/index.html
 ```
 
 ### 인증 모델
@@ -402,7 +402,7 @@ GitHub Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 
 ## SaaS 앱 가이드 페이지
 
-`app.hanbang-saas.com`에 CMS 페이지로 발행된 가이드 목록:
+`app.example.com`에 CMS 페이지로 발행된 가이드 목록:
 
 | slug | 제목 |
 | --- | --- |

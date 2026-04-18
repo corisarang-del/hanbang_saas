@@ -101,7 +101,13 @@ npx wrangler login
 - `한방SaaS` → 프로젝트 이름
 - `founder@example.com` → 관리자 이메일
 
-제외 대상: `node_modules`, `.wrangler`, `dist`, `coverage`, `cli`, `pnpm-lock.yaml`, `worker/public`
+제외 대상:
+
+- `node_modules`, `.wrangler`, `dist`, `coverage`
+- `cli`, `pnpm-lock.yaml`, `worker/public`
+- `memory.md`, `NEXT_SESSION_HANDOFF.md`
+- `개발일지/`, `프롬프트/`
+- `worker/test/cli-replacement.test.ts`
 
 ### 6단계: 의존성 설치
 

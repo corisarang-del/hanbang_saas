@@ -1,558 +1,300 @@
-# hanbang_saas 보일러플레이트로 쇼핑몰 만들기 완전 가이드
+# 한방SaaS로 새 웹앱 만들기 실전 가이드
 
-> 이 가이드는 `hanbang_saas` 보일러플레이트를 클론해서  
-> **쇼핑몰 SaaS**를 처음부터 배포까지 만드는 전 과정을 다룬다.
+이 문서는 새 폴더나 새 프로젝트에서 한방SaaS 보일러플레이트를 이용해 웹앱을 만들 때 보는 실행 순서다.
 
----
+한방SaaS의 기본 구조는 아래처럼 나뉜다.
 
-## 사전 준비
+- `apps/landing`: 공개 웹사이트
+- `apps/admin`: 운영자 콘솔
+- `worker`: Hono + Cloudflare Workers API, 인증, DB, 정적자산 서빙
+- `packages/com`: landing, admin, worker가 공유하는 타입과 계약
+- `worker/migrations`: D1 데이터베이스 스키마
 
-| 도구 | 확인 명령 | 설치 |
-|------|-----------|------|
-| Node.js 20+ | `node -v` | https://nodejs.org |
-| pnpm | `pnpm -v` | `npm i -g pnpm` |
-| Git | `git --version` | https://git-scm.com |
-| Cloudflare 계정 | - | https://cloudflare.com |
-| GitHub 계정 | - | https://github.com |
+처음부터 완전 자동 배포를 기대하기보다, 먼저 로컬에서 새 프로젝트를 생성하고 동작을 확인한 뒤 Cloudflare 실제 값을 넣어 배포하는 흐름으로 잡는 게 가장 안전하다.
 
----
+## 1. 시작 방식 선택
 
-## 1단계: 클론 및 CLI 실행
+### CLI로 새 폴더 생성
+
+가장 권장하는 방식이다.
 
 ```bash
-git clone https://github.com/corisarang-del/hanbang_saas.git my-shop
-cd my-shop
+cd /Users/apple/Desktop/coding/hanbang/octoworkers
 node cli/dist/index.js
 ```
 
-CLI가 실행되면 질문에 답한다:
+출력 디렉토리는 보일러플레이트 내부보다 바깥 폴더를 권장한다.
 
-```
-프로젝트 이름 (표시용): 한방쇼핑
-슬러그 (패키지명/워커명): hanbang-shop
-패키지 스코프 (@scope/): hanbang-shop
-앱 도메인: hanbang-shop.com
-어드민 도메인: admin.hanbang-shop.com
-관리자 이메일: me@hanbang-shop.com
-
-포함할 모듈:
-  AI 카피 생성? Y       ← 상품 설명 자동 생성에 유용
-  시맨틱 검색? Y        ← 상품 검색에 유용
-  에이전트? n           ← 쇼핑몰엔 불필요
-  KV/R2 예제? n         ← 불필요
-
-출력 디렉토리: ./hanbang-shop
+```text
+/Users/apple/Desktop/coding/my-project
 ```
 
-→ `hanbang-shop/` 폴더에 모든 파일이 세팅되고 자동으로 배포까지 진행된다.
+CLI는 보일러플레이트 파일을 복사하고 프로젝트 이름, 패키지 스코프, 도메인, Cloudflare placeholder를 새 프로젝트 값으로 치환한다.
 
----
+### git clone으로 직접 시작
 
-## 2단계: 로컬 개발 서버 확인
-
-CLI가 완료되면 새 폴더로 이동:
+CLI를 쓰지 않고 직접 복제해서 시작할 수도 있다.
 
 ```bash
-cd hanbang-shop
+git clone https://github.com/corisarang-del/hanbang_saas.git my-project
+cd my-project
+```
+
+이 방식은 `@hanbang-saas/*`, `example.com`, `한방SaaS` 같은 값을 직접 바꿔야 하므로 CLI 방식보다 손이 더 간다.
+
+## 2. 사전 준비
+
+| 도구 | 확인 명령 | 기준 |
+| --- | --- | --- |
+| Node.js | `node --version` | 20 이상, macOS에서는 Homebrew Node 권장 |
+| pnpm | `pnpm --version` | `9.15.0` 기준 |
+| git | `git --version` | GitHub push에 필요 |
+| gh | `gh auth status` | GitHub repo 생성/push 선택 시 필요 |
+| wrangler | `pnpm exec wrangler whoami` | Cloudflare 배포 시 필요 |
+
+macOS에서 Vite/Rolldown native binding 오류가 나면 현재 터미널의 Node 경로부터 확인한다.
+
+```bash
+which node
+node --version
+which pnpm
+pnpm --version
+```
+
+`which node`가 `/opt/homebrew/bin/node`가 아니면 Homebrew Node를 PATH 앞에 둔다.
+
+```bash
+echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+pnpm install --frozen-lockfile
+```
+
+## 3. 새 프로젝트 생성 후 첫 실행
+
+CLI가 만든 새 프로젝트 폴더로 이동한다.
+
+```bash
+cd /Users/apple/Desktop/coding/my-project
+pnpm install
+cp worker/.dev.vars.example worker/.dev.vars
+```
+
+`worker/.dev.vars`에는 로컬 개발용 값을 넣는다. 최소한 아래 값은 필요하다.
+
+```dotenv
+ADMIN_LOGIN_EMAIL=founder@example.com
+ADMIN_LOGIN_PASSWORD=change-me
+ADMIN_JWT_SECRET=replace-with-long-random-secret
+ADMIN_ACCESS_MODE=session
+APP_DOMAIN=example.com
+ADMIN_DOMAIN=admin.example.com
+```
+
+그 다음 로컬 D1 마이그레이션을 적용한다.
+
+```bash
+pnpm --filter @your-scope/worker db:migrate:local
+```
+
+`@your-scope/worker`는 CLI에서 입력한 패키지 스코프에 맞춰 바뀐다. 예를 들어 스코프를 `imsolo`로 입력했다면 아래처럼 실행한다.
+
+```bash
+pnpm --filter @imsolo/worker db:migrate:local
+```
+
+로컬 서버를 실행한다.
+
+```bash
 pnpm dev
 ```
 
-| 서버 | 주소 | 역할 |
-|------|------|------|
-| 랜딩 페이지 | http://localhost:5173 | 고객이 보는 쇼핑몰 |
-| 어드민 콘솔 | http://localhost:5174 | 운영자가 쓰는 관리 화면 |
-| API 서버 | http://localhost:8787 | 백엔드 |
+| 주소 | 역할 |
+| --- | --- |
+| `http://localhost:5173` | 공개 웹사이트 |
+| `http://localhost:5174` | 관리자 콘솔 |
+| `http://localhost:8787` | Worker API |
 
-**어드민 로그인**: http://localhost:5174  
-이메일: `admin@local.dev` / 비밀번호: `admin1234`
+관리자 로그인 이메일과 비밀번호는 `worker/.dev.vars`에 직접 넣은 값을 사용한다.
 
----
+## 4. 어떤 파일을 바꾸면 되는지
 
-## 3단계: 브랜드 설정 (코드 없이)
+### 공개 웹사이트
 
-어드민 → **Settings** 메뉴에서 변경:
+주로 여기서 작업한다.
 
-| 항목 | 예시 값 |
-|------|---------|
-| Brand | 한방쇼핑 |
-| Hero Label | 한국 전통 상품 쇼핑몰 |
-| Hero Title | 진짜 한방 재료를 문 앞까지 |
-| Hero Subtitle | 국내산 재료만 사용, 당일 배송 |
-| CTA Primary | 쇼핑 시작하기 |
-| CTA Secondary | 상품 보기 |
-
-저장하면 http://localhost:5173 랜딩 페이지에 즉시 반영된다.
-
----
-
-## 4단계: 랜딩 페이지 커스터마이징
-
-### 4-1. 불필요한 섹션 제거
-
-`apps/landing/src/App.tsx` 열기:
-
-```tsx
-// 쇼핑몰에 필요한 섹션만 남기기
-export function App() {
-  return (
-    <main className="landing-shell">
-      <nav>...</nav>
-      <HeroPanel metrics={metrics} loading={loading} />
-      <ProductFeatures />      {/* 새로 만들 섹션 */}
-      <LeadCapturePanel />     {/* 사전 신청 폼으로 활용 */}
-      <footer>...</footer>
-    </main>
-  )
-}
+```text
+apps/landing/src/App.tsx
+apps/landing/src/styles.css
+apps/landing/src/biz/
 ```
 
-### 4-2. 상품 특징 섹션 추가
+고객이 보는 화면, 랜딩 섹션, 공개 페이지, 공개 폼은 `apps/landing`에 둔다.
 
-`apps/landing/src/biz/mkt/components/ProductFeatures.tsx` 파일 생성:
+### 관리자 콘솔
 
-```tsx
-export function ProductFeatures() {
-  const features = [
-    { icon: '🌿', title: '100% 국내산', desc: '국내 계약 농가에서 직접 공급' },
-    { icon: '🚚', title: '당일 배송', desc: '오전 11시 이전 주문 시 당일 출발' },
-    { icon: '✅', title: '품질 보증', desc: '전문가 검수 후 출고, 불만족 시 100% 환불' },
-    { icon: '💊', title: '전문가 상담', desc: '한의사 출신 전문가 상담 서비스 무료 제공' },
-  ]
+운영자가 쓰는 기능은 여기서 작업한다.
 
-  return (
-    <section style={{ padding: '80px 20px', textAlign: 'center' }}>
-      <h2>왜 한방쇼핑인가요?</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px', marginTop: '40px' }}>
-        {features.map((f) => (
-          <div key={f.title} style={{ padding: '32px', borderRadius: '12px', background: 'rgba(255,255,255,0.05)' }}>
-            <div style={{ fontSize: '40px', marginBottom: '16px' }}>{f.icon}</div>
-            <h3>{f.title}</h3>
-            <p style={{ opacity: 0.7 }}>{f.desc}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
+```text
+apps/admin/src/App.tsx
+apps/admin/src/biz/
+apps/admin/src/styles.css
 ```
 
-`App.tsx`에 import:
-```tsx
-import { ProductFeatures } from './biz/mkt/components/ProductFeatures'
+상품 관리, 예약 관리, 게시글 관리, 회원 관리처럼 로그인 후 쓰는 기능은 `apps/admin`에 둔다.
+
+### API와 데이터 저장
+
+권한, 데이터 저장, 외부 API 호출, 비즈니스 규칙은 `worker`에 둔다.
+
+```text
+worker/src/biz/{module}/routes.ts
+worker/src/biz/{module}/repository.ts
+worker/src/index.ts
+worker/migrations/
 ```
 
-### 4-3. 테마 변경
+### 공유 타입
 
-30개 프리셋 중 선택 (`_templates/themes/` 참고):
+프론트와 백엔드가 같이 쓰는 타입은 `packages/com`에 둔다.
+
+```text
+packages/com/src/contracts.ts
+packages/com/src/index.ts
+```
+
+## 5. 새 기능 추가 순서
+
+TDD 기준으로 아래 순서를 권장한다.
+
+1. 보호하려는 행동을 한 문장으로 적는다.
+2. `packages/com`에 필요한 공유 타입을 먼저 정한다.
+3. `worker/migrations`에 D1 테이블을 추가한다.
+4. 실패하는 테스트를 먼저 작성한다.
+5. `worker/src/biz/{module}`에 repository와 routes를 구현한다.
+6. `worker/src/index.ts`에 route를 등록한다.
+7. `apps/admin` 또는 `apps/landing`에서 화면을 연결한다.
+8. `pnpm check`, `pnpm test`, `pnpm build`로 검증한다.
+
+예를 들어 상품 관리 기능이라면:
+
+```text
+packages/com/src/contracts.ts          # Product, ProductInput
+worker/migrations/0011_products.sql    # products 테이블
+worker/src/biz/prd/repository.ts       # D1 조회/저장
+worker/src/biz/prd/routes.ts           # /api/admin/products
+apps/admin/src/biz/prd/                # 상품 관리 화면
+apps/landing/src/biz/prd/              # 공개 상품 목록
+```
+
+## 6. Cloudflare 실제 값 넣기
+
+배포 전에는 `worker/wrangler.jsonc`의 placeholder를 실제 값으로 바꾼다.
+
+필요한 값:
+
+- Cloudflare Account ID
+- 운영 D1 database id
+- staging D1 database id
+- KV namespace id
+- 운영 도메인
+- 어드민 도메인
+- 선택 기능을 켰다면 Vectorize index, R2 bucket, Images, AI 관련 값
+
+로컬에서 값 확인:
 
 ```bash
-# 예: earth-organic 테마 (친환경 그린 느낌)
-# _templates/themes/earth-organic.css 파일을 열어서
-# :root 변수를 apps/landing/src/styles.css에 복사
+pnpm --filter @your-scope/worker exec wrangler whoami
+pnpm --filter @your-scope/worker exec wrangler d1 list
+pnpm --filter @your-scope/worker exec wrangler kv namespace list
 ```
 
-쇼핑몰 추천 테마:
-- `earth-organic` — 친환경, 자연 상품
-- `green-eco` — ESG, 유기농
-- `soft-pastel` — 건강식품, 미용
-- `corporate-blue` — 기업형 B2B
-
----
-
-## 5단계: 상품 관련 DB 모듈 추가
-
-보일러플레이트에 상품 테이블이 없으니 새로 추가한다.
-
-### 5-1. DB 마이그레이션 생성
-
-`worker/migrations/0011_products.sql` 파일 생성:
-
-```sql
-CREATE TABLE IF NOT EXISTS products (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL,
-  description TEXT,
-  price INTEGER NOT NULL,
-  stock INTEGER NOT NULL DEFAULT 0,
-  category TEXT,
-  image_url TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-적용:
-```bash
-pnpm --filter @hanbang-shop/worker db:migrate:local
-```
-
-### 5-2. 공유 타입 추가
-
-`packages/com/src/contracts.ts` 하단에 추가:
-
-```typescript
-export type Product = {
-  id: number
-  name: string
-  description: string | null
-  price: number
-  stock: number
-  category: string | null
-  imageUrl: string | null
-  status: string
-  createdAt: string
-}
-
-export type ProductInput = {
-  name: string
-  description?: string
-  price: number
-  stock: number
-  category?: string
-}
-```
-
-### 5-3. Worker 모듈 추가
-
-`_templates/biz-module/` 복사:
-```bash
-cp _templates/biz-module/worker/routes.ts     worker/src/biz/prd/routes.ts
-cp _templates/biz-module/worker/repository.ts worker/src/biz/prd/repository.ts
-```
-
-`worker/src/biz/prd/repository.ts` 내용:
-
-```typescript
-import type { D1DatabaseLike } from '../../com/bindings'
-import type { Product, ProductInput } from '@hanbang-shop/com'
-
-export async function getProducts(db: D1DatabaseLike): Promise<Product[]> {
-  const { results } = await db
-    .prepare("SELECT * FROM products WHERE status = 'active' ORDER BY created_at DESC")
-    .all<Product>()
-  return results
-}
-
-export async function createProduct(db: D1DatabaseLike, input: ProductInput): Promise<void> {
-  await db
-    .prepare('INSERT INTO products (name, description, price, stock, category) VALUES (?, ?, ?, ?, ?)')
-    .bind(input.name, input.description ?? null, input.price, input.stock, input.category ?? null)
-    .run()
-}
-```
-
-`worker/src/biz/prd/routes.ts` 내용:
-
-```typescript
-import { Hono } from 'hono'
-import { zValidator } from '@hono/zod-validator'
-import { z } from 'zod'
-import type { AppBindings } from '../../com/bindings'
-import { getProducts, createProduct } from './repository'
-
-const productSchema = z.object({
-  name: z.string().min(1),
-  price: z.number().int().positive(),
-  stock: z.number().int().min(0),
-  description: z.string().optional(),
-  category: z.string().optional(),
-})
-
-export const productRoutes = new Hono<{ Bindings: AppBindings }>()
-
-// 공개 API: 상품 목록
-productRoutes.get('/', async (c) => {
-  const products = await getProducts(c.env.DB)
-  return c.json(products)
-})
-
-// 어드민 API: 상품 등록
-productRoutes.post('/', zValidator('json', productSchema), async (c) => {
-  const input = c.req.valid('json')
-  await createProduct(c.env.DB, input)
-  return c.json({ ok: true }, 201)
-})
-```
-
-### 5-4. index.ts에 라우트 등록
-
-`worker/src/index.ts`에 추가:
-
-```typescript
-import { productRoutes } from './biz/prd/routes'
-
-// 공개 상품 목록
-app.route('/api/public/products', productRoutes)
-
-// 어드민 상품 관리 (editor 이상)
-app.use('/api/admin/products/*', requireRole('editor'))
-app.route('/api/admin/products', productRoutes)
-```
-
----
-
-## 6단계: 랜딩에서 상품 데이터 불러오기
-
-`apps/landing/src/biz/mkt/hooks/useProducts.ts`:
-
-```typescript
-import { useEffect, useState } from 'react'
-import type { Product } from '@hanbang-shop/com'
-import { apiFetch } from '../../../com/api/client'
-
-export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    apiFetch<Product[]>('/api/public/products')
-      .then(setProducts)
-      .finally(() => setLoading(false))
-  }, [])
-
-  return { products, loading }
-}
-```
-
-`apps/landing/src/biz/mkt/components/ProductList.tsx`:
-
-```tsx
-import { useProducts } from '../hooks/useProducts'
-
-export function ProductList() {
-  const { products, loading } = useProducts()
-
-  if (loading) return <p>상품 로딩 중...</p>
-
-  return (
-    <section style={{ padding: '60px 20px' }}>
-      <h2>추천 상품</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', marginTop: '32px' }}>
-        {products.map((p) => (
-          <div key={p.id} style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px' }}>
-            <h3>{p.name}</h3>
-            <p style={{ opacity: 0.7 }}>{p.description}</p>
-            <strong>{p.price.toLocaleString()}원</strong>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-```
-
----
-
-## 7단계: 어드민에서 상품 관리 UI 추가
-
-`apps/admin/src/biz/prd/hooks/useProducts.ts`:
-
-```typescript
-import { useState, useEffect } from 'react'
-import type { Product } from '@hanbang-shop/com'
-import { apiFetch } from '../../../com/api/client'
-
-export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([])
-
-  async function load() {
-    const data = await apiFetch<Product[]>('/api/admin/products')
-    setProducts(data)
-  }
-
-  async function addProduct(input: Omit<Product, 'id' | 'createdAt' | 'status' | 'imageUrl'>) {
-    await apiFetch('/api/admin/products', {
-      method: 'POST',
-      body: JSON.stringify(input),
-    })
-    await load()
-  }
-
-  useEffect(() => { load() }, [])
-
-  return { products, addProduct }
-}
-```
-
----
-
-## 8단계: 배포
+시크릿은 소스에 넣지 않고 Wrangler로 주입한다.
 
 ```bash
-# 프론트엔드 빌드
+pnpm --filter @your-scope/worker exec wrangler secret put ADMIN_LOGIN_PASSWORD
+pnpm --filter @your-scope/worker exec wrangler secret put ADMIN_JWT_SECRET
+```
+
+staging 환경은 `--env staging`을 붙인다.
+
+```bash
+pnpm --filter @your-scope/worker exec wrangler secret put ADMIN_LOGIN_PASSWORD --env staging
+```
+
+## 7. 배포 전 체크리스트
+
+```bash
+pnpm check
+pnpm test
 pnpm build
-
-# 원격 DB 마이그레이션 (새 테이블 반영)
-pnpm --filter @hanbang-shop/worker db:migrate:remote
-
-# 배포
-cd worker
-npx wrangler deploy --env=""
 ```
 
----
-
-## 전체 흐름 요약
-
-```
-git clone hanbang_saas
-    ↓
-node cli/dist/index.js  (프로젝트명, 도메인, Cloudflare 자동 세팅)
-    ↓
-pnpm dev                (로컬 3개 서버 실행)
-    ↓
-어드민 Settings         (브랜드명, 문구 설정 — 코드 없음)
-    ↓
-App.tsx 섹션 구성       (필요한 섹션만 남기기)
-    ↓
-컴포넌트 수정           (ProductFeatures, ProductList 등)
-    ↓
-테마 변경               (_templates/themes/ CSS 적용)
-    ↓
-DB 모듈 추가            (migrations/ + biz/prd/ + contracts.ts)
-    ↓
-pnpm build + wrangler deploy
-    ↓
-운영 완료
-```
-
----
-
-## 자주 쓰는 명령어
+원격 D1 마이그레이션은 실제 Cloudflare DB를 바꾸므로 `wrangler.jsonc` 값 확인 후 실행한다.
 
 ```bash
-pnpm dev                    # 개발 서버 실행
-pnpm dev:remote             # Cloudflare AI/Vectorize 포함 개발
-pnpm build                  # 프로덕션 빌드
-pnpm check                  # TypeScript 타입체크
-pnpm test                   # 테스트 실행
-pnpm deploy:staging         # 스테이징 배포
-pnpm deploy:prod            # 프로덕션 배포
-
-# DB
-pnpm --filter @hanbang-shop/worker db:migrate:local    # 로컬 마이그레이션
-pnpm --filter @hanbang-shop/worker db:migrate:remote   # 원격 마이그레이션
+pnpm --filter @your-scope/worker db:migrate:remote:staging
+pnpm deploy:staging
 ```
 
----
+운영 배포는 staging 확인 후 진행한다.
 
-## 모듈 추가 시 체크리스트
-
-새 기능(예: 주문, 리뷰, 쿠폰)을 추가할 때마다:
-
-- [ ] `worker/migrations/00XX_기능명.sql` 작성
-- [ ] `packages/com/src/contracts.ts`에 공유 타입 추가
-- [ ] `worker/src/biz/모듈3글자/routes.ts` 생성
-- [ ] `worker/src/biz/모듈3글자/repository.ts` 생성
-- [ ] `worker/src/index.ts`에 `.route()` 등록 + `requireRole()` 설정
-- [ ] `apps/admin/src/biz/모듈3글자/hooks/use*.ts` 생성
-- [ ] `apps/admin/src/biz/모듈3글자/components/*.tsx` 생성
-- [ ] `worker/test/app.test.ts`에 테스트 추가
-- [ ] `pnpm check && pnpm test` 통과 확인
-
----
-
-## 트러블슈팅
-
-| 증상 | 원인 | 해결 |
-|------|------|------|
-| `worker/public` 없다는 에러 | Vite 빌드 전 wrangler 실행 | `mkdir -p worker/public/landing worker/public/admin` |
-| 어드민 404 | 랜딩(5173)에서 Admin 링크 클릭 | `url.ts`에서 localhost:5174로 리다이렉트 처리 |
-| `__Host-` 쿠키 에러 | HTTP 환경에서 Secure 쿠키 불가 | `service.ts` HTTPS 여부에 따라 쿠키명 분기 |
-| GitHub 로그인 404 | OAuth Client ID가 `replace-me` | 비밀번호 로그인 사용 또는 실제 GitHub OAuth App 등록 |
-| Workers 배포 불가 | Cloudflare 이메일 미인증 | Cloudflare 대시보드에서 이메일 인증 완료 |
-| D1 테이블 없다는 에러 | wrangler.jsonc D1 ID 변경 후 마이그레이션 미실행 | `db:migrate:local` 재실행 |
-
----
-
-## Codex로 개발하기
-
-> OpenAI Codex(GPT-4o 기반 에이전트)를 사용할 때의 워크플로우다.  
-> Claude Code와 동일한 프로젝트를 쓰지만, 진입점 문서와 일부 도구 사용법이 다르다.
-
-### Codex와 Claude Code의 차이
-
-| 항목 | Claude Code | Codex |
-|------|-------------|-------|
-| 진입점 문서 | `CLAUDE.md` | `AGENTS.md` |
-| 터미널 실행 | 직접 bash | `shell` 도구 |
-| 파일 읽기 | `Read` 도구 | `read_file` 도구 |
-| 파일 쓰기 | `Write`/`Edit` 도구 | `write_file` 도구 |
-| 병렬 처리 | 멀티 에이전트 | 단일 컨텍스트 |
-| 웹 검색 | `WebSearch` 도구 | 미지원 (직접 fetch) |
-
-### Codex용 초기 설정 프롬프트
-
-Codex에게 프로젝트를 넘길 때 아래 프롬프트로 시작한다:
-
-```
-AGENTS.md 파일을 읽고 이 프로젝트 구조를 파악해줘.
-그 다음 [작업 내용]을 진행해줘.
+```bash
+pnpm --filter @your-scope/worker db:migrate:remote
+pnpm deploy:prod
 ```
 
-`AGENTS.md`는 `CLAUDE.md`와 동일한 내용이다. Codex는 이 파일을 자동으로 읽어 컨텍스트를 세팅한다.
+## 8. 자주 막히는 지점
 
-### Codex 쇼핑몰 개발 예시 프롬프트
+### `Cannot find module cli/dist/index.js`
 
-#### 상품 모듈 추가
+보일러플레이트 루트에서 실행해야 한다.
 
-```
-AGENTS.md 읽고 프로젝트 파악한 후,
-상품(products) 모듈을 추가해줘.
-
-요구사항:
-- worker/migrations/0011_products.sql 생성 (id, name, description, price, stock, category, status, created_at)
-- packages/com/src/contracts.ts에 Product, ProductInput 타입 추가
-- worker/src/biz/prd/routes.ts, repository.ts 생성
-- worker/src/index.ts에 /api/public/products, /api/admin/products 등록
-- worker/test/app.test.ts에 테스트 추가
-- pnpm check && pnpm test 통과 확인
+```bash
+cd /Users/apple/Desktop/coding/hanbang/octoworkers
+node cli/dist/index.js
 ```
 
-#### 어드민 UI 추가
+CLI 소스를 수정했다면 다시 빌드한다.
 
-```
-AGENTS.md 읽고,
-apps/admin/src/biz/prd/ 아래에 상품 관리 화면을 추가해줘.
-
-- hooks/useProducts.ts: 목록 조회, 상품 등록 기능
-- components/ProductPanel.tsx: 테이블 + 등록 폼
-- apps/admin/src/App.tsx 사이드바에 "상품 관리" 메뉴 추가
+```bash
+cd /Users/apple/Desktop/coding/hanbang/octoworkers/cli
+pnpm install
+node build.js
+node dist/index.js
 ```
 
-#### 배포 자동화
+### `worker/.dev.vars` ENOENT
 
-```
-AGENTS.md 읽고,
-pnpm build → db:migrate:remote → wrangler deploy 순으로 프로덕션 배포 진행해줘.
-배포 전 pnpm check && pnpm test 통과 확인 필수.
-```
+생성된 프로젝트의 `worker` 폴더가 없는 경로를 출력 디렉토리로 잡았거나, 오래된 CLI 번들을 실행한 경우다. 보일러플레이트 루트에서 최신 `cli/dist/index.js`를 실행한다.
 
-### Codex 작업 시 주의사항
+### `no such table: site_settings`
 
-1. **AGENTS.md 항상 먼저 읽기**: 프로젝트 규칙, 모듈 패턴, 아키텍처가 전부 여기 있다
-2. **3글자 모듈 약어 준수**: `prd`(상품), `ord`(주문), `rev`(리뷰) 형태로 명명
-3. **테스트 필수**: 새 라우트 추가 시 `worker/test/app.test.ts`에 테스트 추가
-4. **타입 공유**: 프론트-백엔드 공유 타입은 반드시 `packages/com/src/contracts.ts`에만 정의
-5. **prepared statement**: DB 쿼리에 문자열 직접 결합 금지, `?` 바인딩 사용
-6. **품질 게이트**: `pnpm check`(타입체크) + `pnpm test` 통과 후 완료 처리
+로컬 D1 마이그레이션이 적용되지 않은 상태다.
 
-### Codex로 전체 기능 추가하는 패턴
-
-```
-[기능명] 기능을 추가해줘.
-
-체크리스트:
-1. worker/migrations/00XX_기능명.sql 작성
-2. packages/com/src/contracts.ts 타입 추가
-3. worker/src/biz/XXX/routes.ts 생성
-4. worker/src/biz/XXX/repository.ts 생성
-5. worker/src/index.ts 라우트 등록
-6. apps/admin/src/biz/XXX/hooks/use*.ts 생성
-7. apps/admin/src/biz/XXX/components/*.tsx 생성
-8. worker/test/app.test.ts 테스트 추가
-9. pnpm --filter @hanbang-shop/worker db:migrate:local 실행
-10. pnpm check && pnpm test 통과 확인
+```bash
+pnpm --filter @your-scope/worker db:migrate:local
 ```
 
-이 체크리스트를 프롬프트에 그대로 붙여넣으면 Codex가 순서대로 전부 처리한다.
+실행 중인 `pnpm dev`가 있다면 재시작한다.
+
+### Rolldown native binding 오류
+
+앱 코드 문제가 아니라 Node 설치 경로와 native binding 로딩 문제일 가능성이 높다. `docs/12-troubleshooting.md`의 `pnpm dev에서 Rolldown native binding 오류` 항목을 따른다.
+
+## 9. 문서 읽는 순서
+
+새 프로젝트를 만드는 사람은 아래 순서로 보면 된다.
+
+1. `README.md`: 저장소 전체 구조와 기본 명령
+2. `docs/00-quick-start.md`: 로컬 실행 최소 절차
+3. `guide.md`: 새 웹앱 제작 실전 순서
+4. `docs/05-cli-scaffolding.md`: CLI 생성 과정과 치환 규칙
+5. `docs/13-complete-usage-guide.md`: 기능별 상세 사용법
+6. `docs/15-socrates-boilerplate-workflow.md`: 현재 보일러플레이트에서 기획을 코드로 내리는 흐름
+7. `docs/16-hanbang-portable-workflow.md`: 다른 폴더와 파생 프로젝트에 적용하는 범용 흐름
+8. `docs/02-deployments.md`: staging/production 배포
+9. `docs/12-troubleshooting.md`: 에러별 복구 절차
+
+## 10. 한 줄 기준
+
+공개 화면은 `apps/landing`, 운영 화면은 `apps/admin`, 데이터와 권한은 `worker`, 공유 계약은 `packages/com`, 스키마 변경은 `worker/migrations`에 둔다.

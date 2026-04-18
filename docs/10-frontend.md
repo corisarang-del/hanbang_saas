@@ -23,11 +23,13 @@ const data = await apiFetch<LeadRecord[]>('/api/admin/leads')
 
 ### 공유 타입
 
-`@hanbang-saas/com`에서 import:
+현재 보일러플레이트에서는 `@hanbang-saas/com`에서 import:
 
 ```typescript
 import type { SiteSettings, LeadRecord } from '@hanbang-saas/com'
 ```
+
+CLI로 생성한 새 프로젝트에서는 입력한 패키지 스코프로 치환된다. 예를 들어 스코프가 `my-saas`라면 `@my-saas/com`을 사용한다.
 
 ### Vite 프록시
 

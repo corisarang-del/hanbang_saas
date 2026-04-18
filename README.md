@@ -169,6 +169,7 @@ pnpm deploy:prod
 ## 문서
 
 - [빠른 시작](./docs/00-quick-start.md)
+- [새 웹앱 제작 실전 가이드](./guide.md)
 - [Cloudflare 초기 설정](./docs/01-cloudflare-setup.md)
 - [개발/스테이징/운영 배포](./docs/02-deployments.md)
 - [보안, 로그인, Access](./docs/03-security-auth.md)

@@ -104,10 +104,14 @@ function shouldCopyScaffoldFile(relPath, options = {}) {
 }
 function replaceScaffoldContent(source, config) {
   let result = source;
+  const adminDomainPlaceholder = "__HANBANG_ADMIN_DOMAIN__";
+  const appSubdomainPlaceholder = "__HANBANG_APP_SUBDOMAIN__";
   result = result.replace(/@hanbang-saas\//g, `@${config.scope}/`);
-  result = result.replace(/admin\.example\.com/g, config.adminDomain);
-  result = result.replace(/app\.example\.com/g, `app.${config.appDomain}`);
+  result = result.replace(/admin\.example\.com/g, adminDomainPlaceholder);
+  result = result.replace(/app\.example\.com/g, appSubdomainPlaceholder);
   result = result.replace(/example\.com/g, config.appDomain);
+  result = result.replaceAll(adminDomainPlaceholder, config.adminDomain);
+  result = result.replaceAll(appSubdomainPlaceholder, `app.${config.appDomain}`);
   if (config.accountId) result = result.replace(/REPLACE_WITH_ACCOUNT_ID/g, config.accountId);
   if (config.d1Id) result = result.replace(/REPLACE_WITH_D1_DATABASE_ID/g, config.d1Id);
   if (config.d1StagingId) result = result.replace(/REPLACE_WITH_STAGING_D1_DATABASE_ID/g, config.d1StagingId);

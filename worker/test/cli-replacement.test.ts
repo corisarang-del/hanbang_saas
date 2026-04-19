@@ -67,6 +67,21 @@ describe('CLI scaffold replacement', () => {
 
     expect(result).toBe('APP_DOMAIN=acme.io\nADMIN_DOMAIN=console.acme.io\nSAAS_DOMAIN=app.acme.io')
   })
+
+  it('does_not_rewrite_custom_domains_twice_when_they_contain_example_dot_com', () => {
+    const result = replaceScaffoldContent(
+      'APP_DOMAIN=example.com\nADMIN_DOMAIN=admin.example.com\nSAAS_DOMAIN=app.example.com',
+      {
+        ...config,
+        appDomain: 'monthlydate.example.com',
+        adminDomain: 'admin.monthlydate.example.com',
+      },
+    )
+
+    expect(result).toBe(
+      'APP_DOMAIN=monthlydate.example.com\nADMIN_DOMAIN=admin.monthlydate.example.com\nSAAS_DOMAIN=app.monthlydate.example.com',
+    )
+  })
 })
 
 describe('HanBanglabs CLI add-on', () => {

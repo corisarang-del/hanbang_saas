@@ -222,6 +222,7 @@ pnpm deploy:prod
 - [HanBanglabs Claude 프로필 분리 계획](./docs/17-hanbanglabs-claude-profile-plan.md)
 - [create-hanbang-saas publish 전 점검](./docs/18-create-hanbang-saas-publish-guide.md)
 - [AI 뉴스 정보 게시판 사이트 예시](./docs/19-ai-news-board-example-guide.md)
+- [GitHub clone부터 배포까지 13단계 가이드](./docs/20-github-clone-to-production-guide.md)
 - [보안 하드닝 체크리스트](./docs/03-security-hardening-2026-04.md)
 
 ## 바로 알아둘 점

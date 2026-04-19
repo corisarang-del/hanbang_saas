@@ -123,6 +123,26 @@ describe('HanBanglabs CLI add-on', () => {
     expect(exampleGuide).toContain('contracts.ts -> D1 migration -> worker biz module -> admin/landing UI -> tests')
   })
 
+  it('provides_github_clone_based_step_by_step_product_build_guide', () => {
+    const rootReadme = fs.readFileSync(path.resolve('../README.md'), 'utf-8')
+    const quickStart = fs.readFileSync(path.resolve('../docs/00-quick-start.md'), 'utf-8')
+    const completeGuide = fs.readFileSync(path.resolve('../docs/13-complete-usage-guide.md'), 'utf-8')
+    const guide = fs.readFileSync(path.resolve('../docs/20-github-clone-to-production-guide.md'), 'utf-8')
+
+    expect(rootReadme).toContain('GitHub clone부터 배포까지 13단계 가이드')
+    expect(quickStart).toContain('GitHub clone부터 배포까지 13단계 가이드')
+    expect(completeGuide).toContain('GitHub clone부터 배포까지 13단계 가이드')
+    expect(guide).not.toContain('옥토워커스')
+    expect(guide).not.toContain('Octoworkers')
+    expect(guide).toContain('Step 0. 사전 준비')
+    expect(guide).toContain('Step 14. 배포 후 확인 체크리스트')
+    expect(guide).toContain('이후 기능 추가')
+    expect(guide).toContain('node /Users/apple/Desktop/coding/tools/hanbang_saas/cli/dist/index.js --scaffold-only')
+    expect(guide).toContain('조각어플은 같이 만날 약속을 잡고 함께 가는 오프라인 약속 웹앱이야')
+    expect(guide).toContain('contracts.ts -> D1 migration -> worker biz module -> admin/landing UI -> tests')
+    expect(guide).toContain('pnpm deploy:staging')
+  })
+
   it('keeps_claude_commands_synced_with_hanbanglabs_profile_commands', () => {
     for (const command of ['socrates', 'screen-spec', 'tasks-generator']) {
       const rootCommand = fs.readFileSync(path.resolve('../.claude/commands', `${command}.md`), 'utf-8')

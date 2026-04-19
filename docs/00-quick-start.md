@@ -1,5 +1,7 @@
 # 빠른 시작
 
+처음부터 다른 폴더에 새 웹앱을 만들고, Codex 프롬프트로 기능을 붙이고, Cloudflare 배포까지 진행하려면 [GitHub clone부터 배포까지 13단계 가이드](./20-github-clone-to-production-guide.md)를 먼저 보면 돼.
+
 ## CLI로 자동 세팅 (권장)
 
 ### 0. 도구 설치

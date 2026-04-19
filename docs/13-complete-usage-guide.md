@@ -38,6 +38,7 @@ AI/Codex와 함께 개발하는 경우에는 [Codex + HanBanglabs 스킬로 한�
 28. [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md)
 29. [한방 Portable 워크플로우](./16-hanbang-portable-workflow.md)
 30. [보안 하드닝 체크리스트](./03-security-hardening-2026-04.md)
+31. [GitHub clone부터 배포까지 13단계 가이드](./20-github-clone-to-production-guide.md)
 
 ---
 

@@ -219,7 +219,6 @@ pnpm deploy:prod
 - [Codex + HanBanglabs 스킬 가이드](./docs/14-codex-hanbanglabs-guide.md)
 - [Socrates 보일러플레이트 워크플로우](./docs/15-socrates-boilerplate-workflow.md)
 - [한방 보일러플레이트 Portable 워크플로우](./docs/16-hanbang-portable-workflow.md)
-- [HanBanglabs Claude 프로필 분리 계획](./docs/17-hanbanglabs-claude-profile-plan.md)
 - [create-hanbang-saas publish 전 점검](./docs/18-create-hanbang-saas-publish-guide.md)
 - [AI 뉴스 정보 게시판 사이트 예시](./docs/19-ai-news-board-example-guide.md)
 - [GitHub clone부터 배포까지 13단계 가이드](./docs/20-github-clone-to-production-guide.md)

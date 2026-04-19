@@ -166,14 +166,19 @@ packages/com/src/index.ts
 
 TDD 기준으로 아래 순서를 권장한다.
 
-1. 보호하려는 행동을 한 문장으로 적는다.
-2. `packages/com`에 필요한 공유 타입을 먼저 정한다.
-3. `worker/migrations`에 D1 테이블을 추가한다.
-4. 실패하는 테스트를 먼저 작성한다.
-5. `worker/src/biz/{module}`에 repository와 routes를 구현한다.
-6. `worker/src/index.ts`에 route를 등록한다.
-7. `apps/admin` 또는 `apps/landing`에서 화면을 연결한다.
-8. `pnpm check`, `pnpm test`, `pnpm build`로 검증한다.
+새 제품, 새 앱, 새 도메인 기능은 `docs/planning`의 Socrates 기획, `screen-spec` 화면 명세, `tasks-generator` 태스크가 먼저 있어야 한다. 구현 파일은 그 다음에 TDD로 수정한다.
+
+1. `docs/planning/00-project-brief.md`에 목적과 제외 범위를 적는다.
+2. `socrates` 질문으로 PRD, 사용자 흐름, 기능 범위, 데이터 요구를 고정한다.
+3. `screen-spec`와 `tasks-generator`로 화면 명세와 구현 태스크를 만든다.
+4. 보호하려는 행동을 한 문장으로 적는다.
+5. `packages/com`에 필요한 공유 타입을 먼저 정한다.
+6. `worker/migrations`에 D1 테이블을 추가한다.
+7. 실패하는 테스트를 먼저 작성한다.
+8. `worker/src/biz/{module}`에 repository와 routes를 구현한다.
+9. `worker/src/index.ts`에 route를 등록한다.
+10. `apps/admin` 또는 `apps/landing`에서 화면을 연결한다.
+11. `pnpm check`, `pnpm test`, `pnpm build`로 검증한다.
 
 예를 들어 상품 관리 기능이라면:
 

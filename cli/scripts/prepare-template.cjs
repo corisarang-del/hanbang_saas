@@ -35,6 +35,7 @@ function shouldSkip(relPath, entry) {
   const normalized = relPath.split(path.sep).join('/')
   const parts = normalized.split('/')
   if (parts.length === 1 && entry.isDirectory() && skipRootDirs.has(parts[0])) return true
+  if (entry.isDirectory() && (normalized === 'docs/개발일지' || normalized === 'docs/프롬프트')) return true
   if (parts.some((part) => skipDirs.has(part))) return true
   if (normalized.startsWith('worker/public/')) return true
   if (skipFiles.has(normalized)) return true

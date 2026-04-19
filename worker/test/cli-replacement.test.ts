@@ -45,6 +45,8 @@ describe('CLI scaffold replacement', () => {
     expect(shouldCopyScaffoldFile('NEXT_SESSION_HANDOFF.md')).toBe(false)
     expect(shouldCopyScaffoldFile('개발일지/CLI scaffold 원본 경로 오류 수정.md')).toBe(false)
     expect(shouldCopyScaffoldFile('프롬프트/CLI 실행 중 worker dev vars 생성 실패 문의.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('docs/개발일지/새 기능 구현.md')).toBe(false)
+    expect(shouldCopyScaffoldFile('docs/프롬프트/새 기능 요청.md')).toBe(false)
     expect(shouldCopyScaffoldFile('worker/test/cli-replacement.test.ts')).toBe(false)
   })
 
@@ -109,6 +111,7 @@ describe('HanBanglabs CLI add-on', () => {
     expect(readme).toContain('Node.js 20+')
     expect(readme).toContain('npm global bin')
     expect(readme).toContain('wrangler login')
+    expect(readme).not.toContain('17-hanbanglabs-claude-profile-plan.md')
   })
 
   it('provides_beginner_publish_and_ai_news_site_guides', () => {
@@ -136,11 +139,32 @@ describe('HanBanglabs CLI add-on', () => {
     expect(guide).not.toContain('Octoworkers')
     expect(guide).toContain('Step 0. 사전 준비')
     expect(guide).toContain('Step 14. 배포 후 확인 체크리스트')
+    expect(guide).toContain('구현 전 필수 게이트')
+    expect(guide).toContain('기획 없이 바로 구현')
     expect(guide).toContain('이후 기능 추가')
     expect(guide).toContain('node /Users/apple/Desktop/coding/tools/hanbang_saas/cli/dist/index.js --scaffold-only')
     expect(guide).toContain('조각어플은 같이 만날 약속을 잡고 함께 가는 오프라인 약속 웹앱이야')
     expect(guide).toContain('contracts.ts -> D1 migration -> worker biz module -> admin/landing UI -> tests')
     expect(guide).toContain('pnpm deploy:staging')
+  })
+
+  it('requires_socrates_planning_before_product_implementation', () => {
+    const agentsGuide = fs.readFileSync(path.resolve('../AGENTS.md'), 'utf-8')
+    const claudeGuide = fs.readFileSync(path.resolve('../CLAUDE.md'), 'utf-8')
+    const planningGuide = fs.readFileSync(path.resolve('../docs/planning/README.md'), 'utf-8')
+    const practicalGuide = fs.readFileSync(path.resolve('../guide.md'), 'utf-8')
+
+    for (const guide of [agentsGuide, claudeGuide]) {
+      expect(guide).toContain('구현 전 필수 게이트')
+      expect(guide).toContain('docs/planning/00-project-brief.md')
+      expect(guide).toContain('hanbanglabs/skills/socrates')
+      expect(guide).toContain('screen-spec')
+      expect(guide).toContain('tasks-generator')
+      expect(guide).toContain('기획 없이 바로 구현')
+    }
+    expect(planningGuide).toContain('기획 산출물 없이 구현하지 않는다')
+    expect(practicalGuide).toContain('Socrates 기획')
+    expect(practicalGuide).toContain('구현 파일은 그 다음에 TDD로 수정한다')
   })
 
   it('keeps_claude_commands_synced_with_hanbanglabs_profile_commands', () => {

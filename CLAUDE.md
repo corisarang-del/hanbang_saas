@@ -24,6 +24,18 @@ HanBanglabs는 앱 런타임 기능이 아니라 Codex 작업 시스템이다. `
 - 구현은 기존 공식 순서인 `contracts.ts → D1 migration → worker biz module → admin/landing UI → tests`를 따른다.
 - 전역 Codex 스킬로 설치해야 할 때만 `node hanbanglabs/install-codex-skills.cjs`를 실행한다.
 
+## 구현 전 필수 게이트
+
+새 제품, 새 앱, 새 도메인 기능을 만들 때는 코드를 먼저 쓰지 않는다. 사용자가 `complete_guide.md처럼`, `socrates`, `소크라테스`, `한방랩스 흐름`, `새 앱 만들기`를 말하면 아래 산출물이 생기기 전까지 `apps/`, `worker/`, `packages/`, `worker/migrations/` 구현 파일을 수정하지 않는다.
+
+1. `docs/planning/00-project-brief.md`에 목적, 대상 사용자, 제외 범위를 적는다.
+2. `hanbanglabs/skills/socrates` 흐름으로 질문하고 `docs/planning/01-prd.md`부터 `09-personas.md`까지 기획 문서를 만든다.
+3. `screen-spec`로 `specs/domain/resources.yaml`, `specs/screens/*.yaml` 화면 명세를 만든다.
+4. `tasks-generator`로 구현 태스크와 완료 조건을 만든다.
+5. 실패 테스트를 먼저 작성한 뒤 TDD로 구현한다.
+
+이 게이트를 건너뛰려면 사용자가 명시적으로 `기획 없이 바로 구현`이라고 말해야 한다.
+
 ## 보일러플레이트 커스터마이징 가이드
 
 > 이 프로젝트를 복사한 후 새 SaaS를 시작할 때 아래 순서로 진행한다.

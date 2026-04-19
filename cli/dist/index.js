@@ -97,6 +97,7 @@ function shouldCopyScaffoldFile(relPath, options = {}) {
   if (normalized === "memory.md" || normalized === "NEXT_SESSION_HANDOFF.md") return false;
   if (normalized.startsWith(".claude/") && !options.includeClaude) return false;
   if (normalized.startsWith("\uAC1C\uBC1C\uC77C\uC9C0/") || normalized.startsWith("\uD504\uB86C\uD504\uD2B8/")) return false;
+  if (normalized.startsWith("docs/\uAC1C\uBC1C\uC77C\uC9C0/") || normalized.startsWith("docs/\uD504\uB86C\uD504\uD2B8/")) return false;
   if (normalized.startsWith("hanbanglabs/")) return false;
   if (normalized === "worker/test/cli-replacement.test.ts") return false;
   return true;

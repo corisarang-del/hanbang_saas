@@ -217,6 +217,8 @@ AGENTS.md와 CLAUDE.md를 먼저 읽고, hanbanglabs core 스킬 흐름에 맞�
 
 바로 구현하지 말고 먼저 기획부터 잡아.
 
+이 단계부터 Step 8까지는 구현 전 필수 게이트다. `docs/planning`, `specs/domain`, `specs/screens`, 구현 태스크가 생기기 전에는 `apps/`, `worker/`, `packages/`, `worker/migrations/` 코드를 수정하지 않는다. 사용자가 명시적으로 `기획 없이 바로 구현`이라고 말한 경우만 예외다.
+
 ```text
 HanBanglabs의 socrates 흐름으로 조각어플을 기획해줘.
 

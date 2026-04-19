@@ -31,6 +31,7 @@ export function shouldCopyScaffoldFile(relPath: string, options: ScaffoldCopyOpt
   if (normalized === 'memory.md' || normalized === 'NEXT_SESSION_HANDOFF.md') return false
   if (normalized.startsWith('.claude/') && !options.includeClaude) return false
   if (normalized.startsWith('개발일지/') || normalized.startsWith('프롬프트/')) return false
+  if (normalized.startsWith('docs/개발일지/') || normalized.startsWith('docs/프롬프트/')) return false
   if (normalized.startsWith('hanbanglabs/')) return false
   if (normalized === 'worker/test/cli-replacement.test.ts') return false
   return true

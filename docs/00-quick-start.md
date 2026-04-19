@@ -47,12 +47,24 @@ node cli/dist/index.js
 | 2 | Cloudflare 로그인 (`wrangler login`) |
 | 3 | 프로젝트 정보 (이름, 도메인, 이메일) |
 | 4 | 모듈 선택 (AI, Vector, Agent, Examples) |
-| 5 | 파일 복사 + 이름/도메인/ID 자동 치환 |
+| 5 | 파일 복사 + 이름/도메인/ID 자동 치환 + HanBanglabs core 스킬 포함 |
 | 6 | `pnpm install` |
 | 7 | Cloudflare 리소스 생성 (D1, KV, Vectorize, R2) |
 | 8 | D1 마이그레이션 (로컬 + 원격) |
 | 9 | Workers 시크릿 설정 |
 | 10 | 빌드 → 타입체크 → 테스트 → 배포 → 헬스체크 → Git → GitHub |
+
+HanBanglabs core 스킬은 새 프로젝트의 `hanbanglabs/skills`에 같이 들어갑니다. Codex 전역 스킬로 설치하려면 새 프로젝트에서 다음 명령을 실행합니다.
+
+```bash
+node hanbanglabs/install-codex-skills.cjs
+```
+
+스킬 번들이 필요 없는 파생 프로젝트라면 CLI 실행 시 `--hanbanglabs none`을 붙입니다.
+
+Cloudflare 계정 연결 없이 scaffold 결과만 빠르게 확인하려면 CLI 실행 시 `--scaffold-only`를 붙입니다.
+
+기본 생성 결과는 Codex용 파일만 포함합니다. Claude Code용 `.claude/` 파일도 필요하면 `--include-claude`를 붙입니다.
 
 ## 수동 세팅
 

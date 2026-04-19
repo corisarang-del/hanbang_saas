@@ -1,21 +1,103 @@
 #!/usr/bin/env node
 
 // src/index.ts
-import fs from "node:fs";
-import path from "node:path";
+import fs3 from "node:fs";
+import path3 from "node:path";
 import { execSync, spawnSync } from "node:child_process";
 import { createInterface } from "node:readline";
 
-// src/scaffold-replace.ts
-function resolveScaffoldSource(bundleDir) {
-  const parts = bundleDir.replace(/[\\/]+$/, "").split(/[\\/]/);
-  const rootParts = parts.slice(0, -2);
-  return rootParts.join("/") || "/";
+// src/hanbanglabs.ts
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+var HANBANGLABS_DIR = "hanbanglabs";
+function parseHanBanglabsCliOptions(argv) {
+  const flagIndex = argv.indexOf("--hanbanglabs");
+  const rawMode = flagIndex >= 0 ? argv[flagIndex + 1] : "core";
+  const mode = rawMode === "none" ? "none" : "core";
+  return {
+    includeClaude: argv.includes("--include-claude"),
+    installToCodex: argv.includes("--install-hanbanglabs"),
+    mode,
+    scaffoldOnly: argv.includes("--scaffold-only")
+  };
 }
-function shouldCopyScaffoldFile(relPath) {
+function applyHanBanglabsAddon(options) {
+  if (options.mode === "none") return { vendoredSkills: [], installedSkills: [] };
+  const sourceBase = path.join(options.sourceRoot, HANBANGLABS_DIR);
+  const targetBase = path.join(options.targetRoot, HANBANGLABS_DIR);
+  const manifest = readManifest(sourceBase);
+  const vendoredSkills = copyHanBanglabsBundle(sourceBase, targetBase, manifest.coreSkills);
+  if (options.includeClaude) copyClaudeProfile(sourceBase, targetBase);
+  const installedSkills = options.installToCodex ? installCoreSkills(targetBase, options.codexHome ?? path.join(os.homedir(), ".codex"), vendoredSkills) : [];
+  return { vendoredSkills, installedSkills };
+}
+function copyClaudeProfile(sourceBase, targetBase) {
+  const sourceProfile = path.join(sourceBase, "profiles", "claude");
+  if (!fs.existsSync(sourceProfile)) return;
+  copyDirectory(sourceProfile, path.join(targetBase, "profiles", "claude"));
+}
+function readManifest(sourceBase) {
+  const manifestPath = path.join(sourceBase, "manifest.json");
+  const parsed = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+  if (!Array.isArray(parsed.coreSkills)) throw new Error("hanbanglabs manifest must define coreSkills");
+  return { coreSkills: parsed.coreSkills };
+}
+function copyHanBanglabsBundle(sourceBase, targetBase, coreSkills) {
+  fs.mkdirSync(targetBase, { recursive: true });
+  copyFileIfExists(path.join(sourceBase, "README.md"), path.join(targetBase, "README.md"));
+  copyFileIfExists(path.join(sourceBase, "manifest.json"), path.join(targetBase, "manifest.json"));
+  copyFileIfExists(path.join(sourceBase, "install-codex-skills.cjs"), path.join(targetBase, "install-codex-skills.cjs"));
+  const copied = [];
+  for (const skill of coreSkills) {
+    const sourceSkill = path.join(sourceBase, "skills", skill);
+    if (!fs.existsSync(sourceSkill)) continue;
+    copyDirectory(sourceSkill, path.join(targetBase, "skills", skill));
+    copied.push(skill);
+  }
+  return copied;
+}
+function installCoreSkills(projectHanBanglabsDir, codexHome, skills) {
+  const installed = [];
+  for (const skill of skills) {
+    const sourceSkill = path.join(projectHanBanglabsDir, "skills", skill);
+    if (!fs.existsSync(sourceSkill)) continue;
+    copyDirectory(sourceSkill, path.join(codexHome, "skills", skill));
+    installed.push(skill);
+  }
+  return installed;
+}
+function copyFileIfExists(source, target) {
+  if (!fs.existsSync(source)) return;
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.copyFileSync(source, target);
+}
+function copyDirectory(source, target) {
+  fs.mkdirSync(target, { recursive: true });
+  for (const entry of fs.readdirSync(source, { withFileTypes: true })) {
+    if (entry.name === ".DS_Store") continue;
+    const sourcePath = path.join(source, entry.name);
+    const targetPath = path.join(target, entry.name);
+    if (entry.isDirectory()) copyDirectory(sourcePath, targetPath);
+    else fs.copyFileSync(sourcePath, targetPath);
+  }
+}
+
+// src/scaffold-replace.ts
+import fs2 from "node:fs";
+import path2 from "node:path";
+function resolveScaffoldSource(bundleDir) {
+  const packageRoot = path2.resolve(bundleDir, "..");
+  const packagedTemplate = path2.join(packageRoot, "template");
+  if (fs2.existsSync(packagedTemplate)) return packagedTemplate;
+  return path2.resolve(bundleDir, "..", "..");
+}
+function shouldCopyScaffoldFile(relPath, options = {}) {
   const normalized = relPath.replace(/\\/g, "/");
   if (normalized === "memory.md" || normalized === "NEXT_SESSION_HANDOFF.md") return false;
+  if (normalized.startsWith(".claude/") && !options.includeClaude) return false;
   if (normalized.startsWith("\uAC1C\uBC1C\uC77C\uC9C0/") || normalized.startsWith("\uD504\uB86C\uD504\uD2B8/")) return false;
+  if (normalized.startsWith("hanbanglabs/")) return false;
   if (normalized === "worker/test/cli-replacement.test.ts") return false;
   return true;
 }
@@ -90,22 +172,21 @@ function warn(msg) {
 function info(msg) {
   console.log(`  \u2139\uFE0F  ${msg}`);
 }
-var SKIP_DIRS = /* @__PURE__ */ new Set(["node_modules", ".wrangler", ".wrangler-dry", ".wrangler-dry-staging", ".git", "dist", "coverage", "cli"]);
+var SKIP_DIRS = /* @__PURE__ */ new Set(["node_modules", ".wrangler", ".wrangler-dry", ".wrangler-dry-staging", ".git", "dist", "coverage", "cli", "hanbanglabs"]);
 var SKIP_FILES = /* @__PURE__ */ new Set(["pnpm-lock.yaml", "worker/pnpm-lock.yaml", "CLAUDE.local.md", ".claude/settings.local.json"]);
 function walk(dir, base) {
   const out = [];
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const rel = path.join(base, e.name);
-    if (rel.split(path.sep).some((p) => SKIP_DIRS.has(p))) continue;
-    if (!shouldCopyScaffoldFile(rel)) continue;
-    if (SKIP_FILES.has(rel) || rel.startsWith(path.join("worker", "public"))) continue;
-    if (e.isDirectory()) out.push(...walk(path.join(dir, e.name), rel));
+  for (const e of fs3.readdirSync(dir, { withFileTypes: true })) {
+    const rel = path3.join(base, e.name);
+    if (rel.split(path3.sep).some((p) => SKIP_DIRS.has(p))) continue;
+    if (SKIP_FILES.has(rel) || rel.startsWith(path3.join("worker", "public"))) continue;
+    if (e.isDirectory()) out.push(...walk(path3.join(dir, e.name), rel));
     else out.push(rel);
   }
   return out;
 }
 function isBin(p) {
-  return [".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".webp"].includes(path.extname(p).toLowerCase());
+  return [".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".webp"].includes(path3.extname(p).toLowerCase());
 }
 function replace(s, c) {
   return replaceScaffoldContent(s, c);
@@ -135,10 +216,10 @@ function patchIndex(s, c) {
   return r;
 }
 function shouldSkip(rel, c) {
-  if (!c.ext && rel.includes(path.join("biz", "ext"))) return true;
-  if (!c.agt && rel.includes(path.join("biz", "agt"))) return true;
-  if (!c.vec && rel.includes(path.join("biz", "vec"))) return true;
-  if (!c.aid && rel.includes(path.join("biz", "aid"))) return true;
+  if (!c.ext && rel.includes(path3.join("biz", "ext"))) return true;
+  if (!c.agt && rel.includes(path3.join("biz", "agt"))) return true;
+  if (!c.vec && rel.includes(path3.join("biz", "vec"))) return true;
+  if (!c.aid && rel.includes(path3.join("biz", "aid"))) return true;
   return false;
 }
 function secret(len = 48) {
@@ -147,15 +228,17 @@ function secret(len = 48) {
   crypto.getRandomValues(b);
   return Array.from(b, (v) => c[v % c.length]).join("");
 }
-var TOTAL = 10;
 async function main() {
   console.log();
   console.log("  \u{1F680} create-hanbang-saas");
   console.log("  Cloudflare Workers SaaS \u2014 \uC11C\uBC84 \uC138\uD305\uBD80\uD130 \uBC30\uD3EC\uAE4C\uC9C0");
   console.log();
   const p = createPrompt();
+  const hanbanglabs = parseHanBanglabsCliOptions(process.argv.slice(2));
+  const totalSteps = hanbanglabs.scaffoldOnly ? 5 : 10;
+  let resolvedAccountId = "";
   try {
-    step(1, TOTAL, "\uC0AC\uC804 \uC694\uAD6C\uC0AC\uD56D \uD655\uC778");
+    step(1, totalSteps, "\uC0AC\uC804 \uC694\uAD6C\uC0AC\uD56D \uD655\uC778");
     const nodeVer = shSafe("node --version", ".");
     if (!nodeVer.ok) {
       console.error("  \u274C Node.js\uAC00 \uC124\uCE58\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
@@ -175,63 +258,71 @@ async function main() {
       process.exit(1);
     }
     ok(`${gitVer.out.trim()}`);
-    step(2, TOTAL, "Cloudflare \uB85C\uADF8\uC778");
-    const whoami = shSafe("npx wrangler whoami 2>&1", ".");
-    if (!whoami.ok || whoami.out.includes("not authenticated") || whoami.out.includes("No OAuth")) {
-      warn("Cloudflare\uC5D0 \uB85C\uADF8\uC778\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
-      await p.enter("wrangler login\uC744 \uC2E4\uD589\uD569\uB2C8\uB2E4 (\uBE0C\uB77C\uC6B0\uC800\uAC00 \uC5F4\uB9BD\uB2C8\uB2E4)");
-      sh("npx wrangler login", ".");
+    if (hanbanglabs.scaffoldOnly) {
+      info("scaffold-only \uBAA8\uB4DC: Cloudflare \uB85C\uADF8\uC778, \uC758\uC874\uC131 \uC124\uCE58, \uB9AC\uC18C\uC2A4 \uC0DD\uC131, \uBC30\uD3EC\uB97C \uAC74\uB108\uB701\uB2C8\uB2E4.");
     }
-    const whoami2 = shSafe("npx wrangler whoami 2>&1", ".");
-    const accMatch = whoami2.out.match(/([a-f0-9]{32})/);
-    let accountId = accMatch?.[1] ?? "";
-    if (accountId) {
-      ok(`Cloudflare Account: ${accountId}`);
-    } else {
-      accountId = await p.ask("Cloudflare Account ID\uB97C \uC785\uB825\uD558\uC138\uC694");
+    if (!hanbanglabs.scaffoldOnly) {
+      step(2, totalSteps, "Cloudflare \uB85C\uADF8\uC778");
+      const whoami = shSafe("npx wrangler whoami 2>&1", ".");
+      if (!whoami.ok || whoami.out.includes("not authenticated") || whoami.out.includes("No OAuth")) {
+        warn("Cloudflare\uC5D0 \uB85C\uADF8\uC778\uB418\uC5B4 \uC788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.");
+        await p.enter("wrangler login\uC744 \uC2E4\uD589\uD569\uB2C8\uB2E4 (\uBE0C\uB77C\uC6B0\uC800\uAC00 \uC5F4\uB9BD\uB2C8\uB2E4)");
+        sh("npx wrangler login", ".");
+      }
+      const whoami2 = shSafe("npx wrangler whoami 2>&1", ".");
+      const accMatch = whoami2.out.match(/([a-f0-9]{32})/);
+      let accountId2 = accMatch?.[1] ?? "";
+      if (accountId2) {
+        ok(`Cloudflare Account: ${accountId2}`);
+      } else {
+        accountId2 = await p.ask("Cloudflare Account ID\uB97C \uC785\uB825\uD558\uC138\uC694");
+      }
+      resolvedAccountId = accountId2;
     }
-    step(3, TOTAL, "\uD504\uB85C\uC81D\uD2B8 \uC815\uBCF4");
+    step(hanbanglabs.scaffoldOnly ? 2 : 3, totalSteps, "\uD504\uB85C\uC81D\uD2B8 \uC815\uBCF4");
     const name = await p.ask("\uD504\uB85C\uC81D\uD2B8 \uC774\uB984 (\uD45C\uC2DC\uC6A9)", "My SaaS");
     const slug = await p.ask("\uD504\uB85C\uC81D\uD2B8 \uC2AC\uB7EC\uADF8 (\uD328\uD0A4\uC9C0\uBA85/\uC6CC\uCEE4\uBA85)", name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""));
     const scope = await p.ask("\uD328\uD0A4\uC9C0 \uC2A4\uCF54\uD504 (@scope/)", slug);
     const appDomain = await p.ask("\uC571 \uB3C4\uBA54\uC778", `${slug}.com`);
     const adminDomain = await p.ask("\uC5B4\uB4DC\uBBFC \uB3C4\uBA54\uC778", `admin.${appDomain}`);
     const email = await p.ask("\uAD00\uB9AC\uC790 \uC774\uBA54\uC77C", `founder@${appDomain}`);
-    step(4, TOTAL, "\uD3EC\uD568\uD560 \uBAA8\uB4C8");
+    const accountId = resolvedAccountId || (hanbanglabs.scaffoldOnly ? await p.ask("Cloudflare Account ID (\uB098\uC911\uC5D0 \uBC14\uAFD4\uB3C4 \uB428)", "REPLACE_WITH_ACCOUNT_ID") : "");
+    step(hanbanglabs.scaffoldOnly ? 3 : 4, totalSteps, "\uD3EC\uD568\uD560 \uBAA8\uB4C8");
     const aid = await p.confirm("AI \uCE74\uD53C \uC0DD\uC131 (aid)?");
     const vec = await p.confirm("\uC2DC\uB9E8\uD2F1 \uAC80\uC0C9 (vec)?");
     const agt = await p.confirm("Durable Object \uC5D0\uC774\uC804\uD2B8 (agt)?");
     const ext = await p.confirm("KV/R2/WebSocket \uC608\uC81C (ext)?");
     const outDir = await p.ask("\uCD9C\uB825 \uB514\uB809\uD1A0\uB9AC", `./${slug}`);
-    const target = path.resolve(outDir);
-    if (fs.existsSync(target) && fs.readdirSync(target).length > 0) {
+    const target = path3.resolve(outDir);
+    if (fs3.existsSync(target) && fs3.readdirSync(target).length > 0) {
       if (!await p.confirm(`${target} \uC874\uC7AC\uD569\uB2C8\uB2E4. \uB36E\uC5B4\uC4F0\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?`, false)) {
         p.close();
         process.exit(0);
       }
-      fs.rmSync(target, { recursive: true, force: true });
+      fs3.rmSync(target, { recursive: true, force: true });
     }
-    step(5, TOTAL, "\uD30C\uC77C \uBCF5\uC0AC + \uCEE4\uC2A4\uD130\uB9C8\uC774\uC9D5");
+    step(hanbanglabs.scaffoldOnly ? 4 : 5, totalSteps, "\uD30C\uC77C \uBCF5\uC0AC + \uCEE4\uC2A4\uD130\uB9C8\uC774\uC9D5");
     const cfg = { name, slug, scope, appDomain, adminDomain, email, accountId, d1Id: "", d1StagingId: "", imagesHash: "", ext, agt, vec, aid };
     const src = resolveScaffoldSource(import.meta.dirname);
     const files = walk(src, "");
     let cnt = 0;
     for (const rel of files) {
+      if (!shouldCopyScaffoldFile(rel, { includeClaude: hanbanglabs.includeClaude })) continue;
       if (shouldSkip(rel, cfg)) continue;
-      const s = path.join(src, rel), d = path.join(target, rel);
-      fs.mkdirSync(path.dirname(d), { recursive: true });
+      const s = path3.join(src, rel), d = path3.join(target, rel);
+      fs3.mkdirSync(path3.dirname(d), { recursive: true });
       if (isBin(rel)) {
-        fs.copyFileSync(s, d);
+        fs3.copyFileSync(s, d);
       } else {
-        let c = fs.readFileSync(s, "utf-8");
+        let c = fs3.readFileSync(s, "utf-8");
         c = replace(c, cfg);
-        if (rel === path.join("worker", "src", "index.ts")) c = patchIndex(c, cfg);
-        fs.writeFileSync(d, c);
+        if (rel === path3.join("worker", "src", "index.ts")) c = patchIndex(c, cfg);
+        fs3.writeFileSync(d, c);
       }
       cnt++;
     }
-    fs.writeFileSync(
-      path.join(target, "worker", ".dev.vars"),
+    fs3.writeFileSync(
+      path3.join(target, "worker", ".dev.vars"),
       `ADMIN_LOGIN_PASSWORD=replace-me
 ADMIN_JWT_SECRET=${secret()}
 AI_PROVIDER_API_KEY=replace-me
@@ -239,12 +330,41 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
 `
     );
     ok(`${cnt}\uAC1C \uD30C\uC77C \uC0DD\uC131`);
-    step(6, TOTAL, "\uC758\uC874\uC131 \uC124\uCE58");
+    const hanbanglabsResult = applyHanBanglabsAddon({
+      sourceRoot: src,
+      targetRoot: target,
+      mode: hanbanglabs.mode,
+      installToCodex: hanbanglabs.installToCodex,
+      includeClaude: hanbanglabs.includeClaude
+    });
+    if (hanbanglabsResult.vendoredSkills.length > 0) {
+      ok(`HanBanglabs core \uC2A4\uD0AC ${hanbanglabsResult.vendoredSkills.length}\uAC1C \uD3EC\uD568`);
+    } else {
+      info("HanBanglabs \uC2A4\uD0AC \uD3EC\uD568 \uC548 \uD568");
+    }
+    if (hanbanglabsResult.installedSkills.length > 0) {
+      ok(`Codex \uC804\uC5ED \uC2A4\uD0AC ${hanbanglabsResult.installedSkills.length}\uAC1C \uC124\uCE58`);
+    }
+    if (hanbanglabs.scaffoldOnly) {
+      step(5, totalSteps, "scaffold \uACB0\uACFC \uD655\uC778");
+      p.close();
+      console.log();
+      console.log("  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
+      console.log(`  ${cfg.name} \u2014 scaffold \uC644\uB8CC`);
+      console.log("  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
+      console.log();
+      console.log(`  cd ${outDir}`);
+      console.log("  pnpm install");
+      console.log("  pnpm dev");
+      console.log();
+      return;
+    }
+    step(6, totalSteps, "\uC758\uC874\uC131 \uC124\uCE58");
     await p.enter("pnpm install");
     sh("pnpm install", target);
     ok("pnpm install \uC644\uB8CC");
-    step(7, TOTAL, "Cloudflare \uB9AC\uC18C\uC2A4 \uC0DD\uC131");
-    const wDir = path.join(target, "worker");
+    step(7, totalSteps, "Cloudflare \uB9AC\uC18C\uC2A4 \uC0DD\uC131");
+    const wDir = path3.join(target, "worker");
     console.log(`
   \u{1F4E6} D1 \uB370\uC774\uD130\uBCA0\uC774\uC2A4`);
     if (await p.confirm(`"${slug}" D1 \uC0DD\uC131?`)) {
@@ -284,14 +404,14 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
         ok("R2 \uBC84\uD0B7 \uC0DD\uC131");
       }
     }
-    const wPath = path.join(wDir, "wrangler.jsonc");
-    let wContent = fs.readFileSync(wPath, "utf-8");
+    const wPath = path3.join(wDir, "wrangler.jsonc");
+    let wContent = fs3.readFileSync(wPath, "utf-8");
     if (cfg.accountId) wContent = wContent.replace(/REPLACE_WITH_ACCOUNT_ID/g, cfg.accountId);
     if (cfg.d1Id) wContent = wContent.replace(/REPLACE_WITH_D1_DATABASE_ID/g, cfg.d1Id);
     if (cfg.d1StagingId) wContent = wContent.replace(/REPLACE_WITH_STAGING_D1_DATABASE_ID/g, cfg.d1StagingId);
-    fs.writeFileSync(wPath, wContent);
+    fs3.writeFileSync(wPath, wContent);
     ok("wrangler.jsonc \uC5C5\uB370\uC774\uD2B8");
-    step(8, TOTAL, "D1 \uB9C8\uC774\uADF8\uB808\uC774\uC158");
+    step(8, totalSteps, "D1 \uB9C8\uC774\uADF8\uB808\uC774\uC158");
     console.log("  \uB85C\uCEEC \uB9C8\uC774\uADF8\uB808\uC774\uC158...");
     const ml = shSafe(`pnpm --filter @${scope}/worker db:migrate:local`, target);
     ml.ok ? ok("\uB85C\uCEEC \uC644\uB8CC") : warn("\uB85C\uCEEC \uC2E4\uD328 \u2014 \uB098\uC911\uC5D0 \uC2E4\uD589\uD558\uC138\uC694");
@@ -303,7 +423,7 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
       sh(`pnpm --filter @${scope}/worker db:migrate:remote:staging`, target);
       ok("staging \uB9C8\uC774\uADF8\uB808\uC774\uC158 \uC644\uB8CC");
     }
-    step(9, TOTAL, "Workers \uC2DC\uD06C\uB9BF");
+    step(9, totalSteps, "Workers \uC2DC\uD06C\uB9BF");
     if (await p.confirm("Workers \uC2DC\uD06C\uB9BF\uC744 \uC124\uC815\uD558\uC2DC\uACA0\uC2B5\uB2C8\uAE4C?")) {
       const pw = await p.ask("ADMIN_LOGIN_PASSWORD");
       const jwt = secret();
@@ -321,7 +441,7 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
         if (k) execSync(`printf '%s' '${k}' | npx wrangler secret put CLOUDFLARE_IMAGES_API_TOKEN`, { cwd: wDir, stdio: "inherit" });
       }
     }
-    step(10, TOTAL, "\uBE4C\uB4DC & \uBC30\uD3EC");
+    step(10, totalSteps, "\uBE4C\uB4DC & \uBC30\uD3EC");
     await p.enter("\uD504\uB85C\uB355\uC158 \uBE4C\uB4DC");
     sh("pnpm build", target);
     ok("\uBE4C\uB4DC \uC644\uB8CC");

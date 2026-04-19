@@ -1,0 +1,24 @@
+{
+  "name": "HanBanglabs Core",
+  "description": "Codex core skills for planning, implementing, and verifying HanBangSaaS projects.",
+  "coreSkills": [
+    "socrates",
+    "doubt",
+    "council",
+    "screen-spec",
+    "tasks-generator",
+    "typescript-pro",
+    "react-19",
+    "database-optimizer",
+    "rag",
+    "forge",
+    "harness",
+    "auto-orchestrate",
+    "code-review",
+    "audit",
+    "systematic-debugging",
+    "verification-before-completion",
+    "playwright",
+    "autoresearch-frontend"
+  ]
+}

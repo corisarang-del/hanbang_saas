@@ -13,14 +13,15 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hono/zod-validator": "^0.7.6",
     "@hanbang-saas/com": "workspace:*",
+    "@hono/zod-validator": "^0.7.6",
     "agents": "^0.7.9",
     "hono": "^4.12.12",
     "hono-agents": "^3.0.7",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@types/node": "^25.6.0",
     "typescript": "~6.0.2",
     "vitest": "^4.1.3",
     "wrangler": "^4.80.0"

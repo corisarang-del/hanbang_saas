@@ -2,7 +2,7 @@
 
 ## 개요
 
-`create-hanbang-saas`는 한방SaaS 보일러플레이트를 복사하고, Cloudflare 리소스를 생성하고, 배포까지 하나의 대화형 CLI로 자동화하는 도구입니다.
+`create-hanbang-saas`는 한방SaaS 보일러플레이트를 복사하고, HanBanglabs core 스킬 번들을 포함하며, Cloudflare 리소스 생성과 배포까지 하나의 대화형 CLI로 자동화하는 도구입니다.
 
 ## 실행
 
@@ -18,6 +18,32 @@ CLI가 묻는 출력 디렉토리에 상대 경로나 절대 경로를 넣을 �
 ```text
 출력 디렉토리: ../my-saas
 출력 디렉토리: /Users/me/projects/my-saas
+```
+
+HanBanglabs core 스킬을 포함하지 않으려면:
+
+```bash
+node cli/dist/index.js --hanbanglabs none
+```
+
+Cloudflare 로그인, 의존성 설치, 리소스 생성, 배포 없이 scaffold 결과만 확인하려면:
+
+```bash
+node cli/dist/index.js --scaffold-only
+```
+
+기본 생성 결과는 Codex용 파일만 포함합니다. Claude Code용 `.claude/` 운영 파일까지 같이 넣고 싶을 때만:
+
+```bash
+node cli/dist/index.js --include-claude
+```
+
+이 옵션을 쓰면 `.claude/`와 함께 `hanbanglabs/profiles/claude`도 생성 프로젝트에 포함됩니다.
+
+새 프로젝트 생성과 동시에 Codex 전역 스킬 위치에도 설치하려면:
+
+```bash
+node cli/dist/index.js --install-hanbanglabs
 ```
 
 ### CLI 소스를 수정한 뒤 다시 실행
@@ -104,14 +130,30 @@ npx wrangler login
 제외 대상:
 
 - `node_modules`, `.wrangler`, `dist`, `coverage`
-- `cli`, `pnpm-lock.yaml`, `worker/public`
+- `cli`, `hanbanglabs`, `pnpm-lock.yaml`, `worker/public`
+- `.claude/` (단, `--include-claude`를 주면 포함)
 - `memory.md`, `NEXT_SESSION_HANDOFF.md`
 - `개발일지/`, `프롬프트/`
 - `worker/test/cli-replacement.test.ts`
 
+파일 복사 직후에는 HanBanglabs add-on 단계가 별도로 실행됩니다. 기본값은 `--hanbanglabs core`이며, 새 프로젝트의 `hanbanglabs/skills`에 한방SaaS 작업 흐름에 필요한 core 스킬만 복사합니다. 이 스킬들은 앱 런타임 코드가 아니라 Codex 작업 지침입니다.
+
+현재 HanBanglabs 기본 번들은 Codex용 프로필입니다. core 스킬의 references 안에 남아 있는 Claude 계열 표현은 원문 이력과 향후 Claude용 별도 프로필을 위한 맥락으로만 남기고, Codex 실행에서는 `.codex`와 현재 세션 도구 기준으로 해석합니다. npm 패키지는 `--include-claude` opt-in을 지원하기 위해 template source 안에는 Claude 파일과 `hanbanglabs/profiles/claude`를 보관하지만, 기본 생성 프로젝트에는 복사하지 않습니다.
+
+포함되는 core 스킬:
+
+- 기획: `socrates`, `doubt`, `council`
+- 화면/태스크: `screen-spec`, `tasks-generator`
+- 구현 보조: `typescript-pro`, `react-19`, `database-optimizer`, `rag`
+- 자동화: `forge`, `harness`, `auto-orchestrate`
+- 검증: `code-review`, `audit`, `systematic-debugging`, `verification-before-completion`
+- 프런트 검증: `playwright`, `autoresearch-frontend`
+
 ### 6단계: 의존성 설치
 
 `pnpm install`을 실행합니다.
+
+`--scaffold-only` 모드에서는 5단계 파일 복사와 HanBanglabs core vendoring까지만 실행하고 여기서 종료합니다.
 
 ### 7단계: Cloudflare 리소스 생성
 
@@ -166,6 +208,19 @@ node build.js
 
 루트 `pnpm install`은 앱과 worker 개발 의존성 설치용입니다. CLI 소스를 수정해서 다시 번들링할 때는 `cli` 폴더에서 별도로 `pnpm install`을 실행합니다.
 
+## npm 배포 포함 전략
+
+`create-hanbang-saas`는 npm 패키지 안에 실행 번들만 들어가면 scaffold 원본을 찾을 수 없습니다. 그래서 패키징 직전에 `prepack` 스크립트가 repo 루트의 보일러플레이트 원본을 `cli/template`로 복사하고, `package.json`의 `files`는 `dist`와 `template`만 포함합니다. 패키징이 끝나면 `postpack`이 생성된 `cli/template`을 지웁니다.
+
+```bash
+cd cli
+npm pack --dry-run
+```
+
+배포 패키지 실행 시에는 `dist/index.js`가 같은 패키지 안의 `template`을 scaffold source로 사용합니다. 로컬 개발에서 `node cli/dist/index.js`를 실행할 때는 기존처럼 repo 루트를 source로 사용합니다.
+
+`template`은 생성 산출물이므로 수동 편집 대상이 아닙니다. 원본은 repo 루트에서 수정하고, 배포 전 `npm pack` 또는 `node scripts/prepare-template.cjs`로 다시 만들면 됩니다. 수동으로 만든 template을 정리하려면 `node scripts/clean-template.cjs`를 실행합니다.
+
 ## 새 프로젝트 생성 후 첫 명령
 
 CLI가 만든 새 프로젝트 폴더로 들어가서 아래 순서로 확인합니다.
@@ -176,6 +231,12 @@ pnpm install
 cp worker/.dev.vars.example worker/.dev.vars
 pnpm --filter @your-scope/worker db:migrate:local
 pnpm dev
+```
+
+HanBanglabs core 스킬을 Codex 전역에서 쓰려면 새 프로젝트 안에서 한 번 실행합니다.
+
+```bash
+node hanbanglabs/install-codex-skills.cjs
 ```
 
 `@your-scope/worker`는 CLI에서 입력한 패키지 스코프에 맞춰 이미 치환됩니다. 예를 들어 스코프를 `acme`로 입력했다면 아래처럼 실행합니다.
@@ -190,8 +251,12 @@ pnpm --filter @acme/worker db:migrate:local
 cli/
 ├── package.json    # create-hanbang-saas 패키지
 ├── build.js        # esbuild 빌드 스크립트
+├── scripts/
+│   ├── prepare-template.cjs # npm prepack scaffold source 준비
+│   └── clean-template.cjs   # npm postpack 생성 산출물 정리
 ├── src/
 │   └── index.ts    # CLI 소스
-└── dist/
-    └── index.js    # 번들된 실행 파일
+├── dist/
+│   └── index.js    # 번들된 실행 파일
+└── template/       # npm pack 시 생성되는 scaffold source
 ```

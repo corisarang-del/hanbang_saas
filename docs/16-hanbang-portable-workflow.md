@@ -154,6 +154,7 @@
 
 가장 추천되는 경우다.  
 `create-hanbang-saas`로 막 생성한 프로젝트를 기준으로 보면 된다.
+새 프로젝트에는 기본으로 HanBanglabs core 스킬 번들이 `hanbanglabs/skills`에 같이 들어간다. 이 스킬은 앱 기능이 아니라 Codex 작업 흐름용 지침이다.
 
 ### 처음 설치와 실행 명령
 
@@ -174,6 +175,12 @@ cd /path/to/hanbang-saas
 node cli/dist/index.js
 ```
 
+HanBanglabs core 스킬을 빼고 만들 때만 아래처럼 실행한다.
+
+```bash
+node cli/dist/index.js --hanbanglabs none
+```
+
 출력 디렉토리는 현재 폴더 밖으로 지정할 수 있다.
 
 ```text
@@ -190,6 +197,12 @@ cp worker/.dev.vars.example worker/.dev.vars
 # worker/.dev.vars 편집
 pnpm --filter @your-scope/worker db:migrate:local
 pnpm dev
+```
+
+Codex 전역 스킬로도 쓰려면 새 프로젝트 안에서 한 번 설치한다.
+
+```bash
+node hanbanglabs/install-codex-skills.cjs
 ```
 
 예를 들어 CLI에서 패키지 스코프를 `acme`로 입력했다면 아래처럼 실행한다.

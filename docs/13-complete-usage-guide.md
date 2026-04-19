@@ -2,7 +2,7 @@
 
 이 문서는 한방SaaS를 처음 접하는 개발자가 로컬 세팅부터 프로덕션 배포, 커스터마이징까지 모든 것을 순서대로 따라할 수 있도록 작성되었습니다.
 
-AI/Codex와 함께 개발하는 경우에는 [Codex + VibeLabs 스킬로 한방SaaS 사용하기](./14-codex-vibelabs-guide.md), [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md), [Portable 워크플로우](./16-hanbang-portable-workflow.md)를 함께 보면 됩니다. 보안 기준은 [2026-04 보안 하드닝](./03-security-hardening-2026-04.md)을 기준으로 확인합니다.
+AI/Codex와 함께 개발하는 경우에는 [Codex + HanBanglabs 스킬로 한방SaaS 사용하기](./14-codex-hanbanglabs-guide.md), [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md), [Portable 워크플로우](./16-hanbang-portable-workflow.md)를 함께 보면 됩니다. 보안 기준은 [2026-04 보안 하드닝](./03-security-hardening-2026-04.md)을 기준으로 확인합니다.
 
 ---
 
@@ -34,7 +34,7 @@ AI/Codex와 함께 개발하는 경우에는 [Codex + VibeLabs 스킬로 한방S
 24. [프로젝트 이름 변경 (커스터마이징)](#24-프로젝트-이름-변경)
 25. [불필요한 모듈 제거](#25-불필요한-모듈-제거)
 26. [트러블슈팅](#26-트러블슈팅)
-27. [Codex + VibeLabs 스킬 가이드](./14-codex-vibelabs-guide.md)
+27. [Codex + HanBanglabs 스킬 가이드](./14-codex-hanbanglabs-guide.md)
 28. [Socrates 보일러플레이트 워크플로우](./15-socrates-boilerplate-workflow.md)
 29. [한방 Portable 워크플로우](./16-hanbang-portable-workflow.md)
 30. [보안 하드닝 체크리스트](./03-security-hardening-2026-04.md)

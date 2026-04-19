@@ -67,6 +67,39 @@ node cli/dist/index.js
 
 CLI가 묻는 출력 디렉토리에 `/Users/me/projects/my-saas`처럼 다른 폴더를 입력하면, 그 위치에 새 프로젝트가 생성됩니다.
 
+기본 생성 결과는 Codex용 파일만 포함합니다. Claude Code용 `.claude/`까지 원할 때만 아래 옵션을 붙입니다.
+
+```bash
+create-hanbang-saas --include-claude
+```
+
+### 다른 컴퓨터에서 실행 준비
+
+다른 컴퓨터에서는 Node.js 20+, pnpm, git이 필요하고 `npm global bin` 경로가 PATH에 잡혀 있어야 합니다.
+
+```bash
+node --version
+npm install -g pnpm@9.15.0
+pnpm --version
+git --version
+npm bin -g
+```
+
+`create-hanbang-saas` 명령이 안 잡히면 `npm bin -g`가 출력한 경로를 PATH에 추가합니다.
+
+```bash
+export PATH="$(npm bin -g):$PATH"
+```
+
+Cloudflare 리소스 생성과 배포까지 자동화하려면 Wrangler 로그인도 먼저 해둡니다.
+
+```bash
+npx wrangler login
+npx wrangler whoami
+```
+
+Cloudflare 없이 파일 생성만 확인하려면 `--scaffold-only`를 쓰면 됩니다.
+
 CLI를 수정한 뒤 다시 빌드해야 하면 `cli` 폴더에서 의존성을 설치하고 번들 파일을 만듭니다.
 
 ```bash
@@ -183,9 +216,12 @@ pnpm deploy:prod
 - [템플릿 가이드](./docs/11-templates.md)
 - [트러블슈팅 & 주의사항](./docs/12-troubleshooting.md)
 - [완전 사용 가이드](./docs/13-complete-usage-guide.md)
-- [Codex + VibeLabs 스킬 가이드](./docs/14-codex-vibelabs-guide.md)
+- [Codex + HanBanglabs 스킬 가이드](./docs/14-codex-hanbanglabs-guide.md)
 - [Socrates 보일러플레이트 워크플로우](./docs/15-socrates-boilerplate-workflow.md)
 - [한방 보일러플레이트 Portable 워크플로우](./docs/16-hanbang-portable-workflow.md)
+- [HanBanglabs Claude 프로필 분리 계획](./docs/17-hanbanglabs-claude-profile-plan.md)
+- [create-hanbang-saas publish 전 점검](./docs/18-create-hanbang-saas-publish-guide.md)
+- [AI 뉴스 정보 게시판 사이트 예시](./docs/19-ai-news-board-example-guide.md)
 - [보안 하드닝 체크리스트](./docs/03-security-hardening-2026-04.md)
 
 ## 바로 알아둘 점

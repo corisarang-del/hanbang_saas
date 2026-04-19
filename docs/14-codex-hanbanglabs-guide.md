@@ -1,30 +1,30 @@
-# Codex + VibeLabs 스킬로 한방SaaS 사용하기
+# Codex + HanBanglabs 스킬로 한방SaaS 사용하기
 
-이 문서는 한방SaaS를 처음 만지는 창업자, 메이커, 1인 개발자가 **Codex와 VibeLabs 스킬**을 함께 사용해 자기 SaaS를 만드는 방법을 설명합니다. 코드를 잘 몰라도 전체 그림을 먼저 잡고, 필요한 순간에 Codex에게 어떤 스킬을 쓰라고 말하면 되는지에 초점을 맞췄습니다.
+이 문서는 한방SaaS를 처음 만지는 창업자, 메이커, 1인 개발자가 **Codex와 HanBanglabs core 스킬**을 함께 사용해 자기 SaaS를 만드는 방법을 설명합니다. 코드를 잘 몰라도 전체 그림을 먼저 잡고, 필요한 순간에 Codex에게 어떤 스킬을 쓰라고 말하면 되는지에 초점을 맞췄습니다.
 
-> 원본 VibeLabs 가이드는 Claude Code의 slash command 기준으로 설명합니다. 이 저장소에서는 Claude Labs/VibeLabs 스킬을 Codex 전역 스킬로 변환해 두었다는 전제로, `/socrates` 대신 "socrates 스킬을 사용해서..."처럼 자연어로 요청하는 방식을 사용합니다.
+> HanBanglabs core 스킬은 한방SaaS 프로젝트 안의 `hanbanglabs/skills`에 함께 제공됩니다. 필요하면 `node hanbanglabs/install-codex-skills.cjs`로 Codex 전역 스킬 위치에 설치해서 사용할 수 있습니다.
 
 ## 0. 현재 적용 방식 확인
 
-가장 중요한 원칙은 **한방SaaS 구조를 바꾸지 않고 VibeLabs 스킬만 Codex 작업 방식으로 얹는 것**입니다.
+가장 중요한 원칙은 **한방SaaS 구조를 바꾸지 않고 HanBanglabs 스킬만 Codex 작업 방식으로 얹는 것**입니다.
 
-VibeLabs 스킬은 한방SaaS 앱 안에 들어가는 기능이 아닙니다. `apps/landing`, `apps/admin`, `worker`, `packages/com`, `worker/migrations`에 스킬 파일을 복사하지 않습니다. 스킬은 Codex가 더 잘 기획하고, 질문하고, 작업을 쪼개고, 검증하게 만드는 전역 작업 지침입니다.
+HanBanglabs 스킬은 한방SaaS 앱 안에 들어가는 기능이 아닙니다. `apps/landing`, `apps/admin`, `worker`, `packages/com`, `worker/migrations`에 스킬 파일을 복사하지 않습니다. 스킬은 Codex가 더 잘 기획하고, 질문하고, 작업을 쪼개고, 검증하게 만드는 프로젝트 동봉 작업 지침입니다.
 
 현재 의도한 적용 방식은 다음과 같습니다.
 
 | 항목 | 유지/적용 방식 |
 |------|----------------|
 | 한방SaaS 코드 구조 | 그대로 유지 |
-| VibeLabs 스킬 설치 위치 | Codex 전역 위치인 `~/.codex/skills` |
-| HanbangSaaS repo 안의 변경 | 문서와 실제 서비스 기능 구현만 |
+| HanBanglabs 스킬 위치 | 프로젝트 `hanbanglabs/skills` + 선택적 `~/.codex/skills` |
+| 한방SaaS repo 안의 변경 | 문서와 실제 서비스 기능 구현만 |
 | 스킬 사용법 | Codex에게 "socrates 스킬로..."처럼 자연어로 요청 |
-| 기능 구현 방식 | 기존 HanbangSaaS 모듈 규칙을 따른다 |
+| 기능 구현 방식 | 기존 한방SaaS 모듈 규칙을 따른다 |
 
-즉, 바뀌는 것은 코드 구조가 아니라 **Codex에게 일을 시키는 방식**입니다. VibeLabs 스킬은 설계자, 질문자, 리뷰어, 작업 분해자 역할을 하고, 실제 구현은 한방SaaS의 기존 구조 안에서 이루어집니다.
+즉, 바뀌는 것은 코드 구조가 아니라 **Codex에게 일을 시키는 방식**입니다. HanBanglabs 스킬은 설계자, 질문자, 리뷰어, 작업 분해자 역할을 하고, 실제 구현은 한방SaaS의 기존 구조 안에서 이루어집니다.
 
 ## 0.1 절대 변경하지 않는 기준선
 
-VibeLabs 스킬이 아무리 강력한 자동화 흐름을 제안해도 아래 기준선은 유지합니다.
+HanBanglabs 스킬이 아무리 강력한 자동화 흐름을 제안해도 아래 기준선은 유지합니다.
 
 - `apps/landing`은 공개 랜딩 앱으로 둡니다.
 - `apps/admin`은 운영 콘솔 앱으로 둡니다.
@@ -32,29 +32,28 @@ VibeLabs 스킬이 아무리 강력한 자동화 흐름을 제안해도 아래 �
 - `packages/com`은 프런트와 Worker가 공유하는 타입 계약 위치로 둡니다.
 - `worker/migrations`는 D1 스키마 변경 기록 위치로 둡니다.
 - 새 기능은 `contracts.ts → migration → worker biz module → admin UI → tests` 순서로 추가합니다.
-- VibeLabs의 `/socrates`, `/screen-spec`, `/tasks-generator` 같은 slash command 표현은 Codex에서 자연어 요청으로 번역해서 씁니다.
+- HanBanglabs의 `/socrates`, `/screen-spec`, `/tasks-generator` 같은 slash command 표현은 Codex에서 자연어 요청으로 번역해서 씁니다.
 - 자동화 스킬이 Next.js, Supabase, 별도 백엔드, 별도 DB로 갈아타자고 제안해도 한방SaaS 기본 스택을 유지합니다.
 
 Codex에게 요청할 때는 아래 문장을 반복해서 넣으면 좋습니다.
 
 ```text
 한방SaaS 구조를 바꾸지 말고, 기존 landing/admin/worker/D1 구조 안에서 작업해줘.
-VibeLabs 스킬은 기획과 작업 분해에만 사용하고, 실제 구현은 HanbangSaaS 모듈 규칙을 따라줘.
+HanBanglabs 스킬은 기획과 작업 분해에만 사용하고, 실제 구현은 한방SaaS 모듈 규칙을 따라줘.
 ```
 
 ## 0.2 설치 상태와 확인 방법
 
-VibeLabs 스킬은 전역 Codex 스킬 위치에 설치되어 있어야 합니다.
+HanBanglabs 스킬은 프로젝트에 동봉되어 있고, 원하면 전역 Codex 스킬 위치에 설치할 수 있습니다.
 
 ```bash
-find ~/.codex/skills -mindepth 2 -maxdepth 2 -name SKILL.md
+find hanbanglabs/skills -mindepth 2 -maxdepth 2 -name SKILL.md
 ```
 
-주요 스킬이 보이는지 빠르게 확인하려면 다음처럼 찾습니다.
+전역에 설치하려면 다음 명령을 실행합니다.
 
 ```bash
-find ~/.codex/skills -mindepth 2 -maxdepth 2 -name SKILL.md \
-  | grep -E 'socrates|doubt|screen-spec|tasks-generator|forge|harness|code-review|typescript-pro|react-19|database-optimizer'
+node hanbanglabs/install-codex-skills.cjs
 ```
 
 확인해야 할 핵심 스킬은 다음입니다.
@@ -67,7 +66,9 @@ find ~/.codex/skills -mindepth 2 -maxdepth 2 -name SKILL.md \
 | 자동화/프로토타입 | `forge`, `harness`, `auto-orchestrate` |
 | 검증 | `code-review`, `audit`, `verification-before-completion` |
 
-새로 설치한 전역 스킬은 현재 실행 중인 Codex 세션에 바로 보이지 않을 수 있습니다. 이 경우 새 Codex 세션을 열어야 합니다. 스킬 내부에 `~/.claude`, `.claude`, `Claude Code`, `AskUserQuestion`, `Task tool` 같은 표현이 남아 있으면 원본 Claude Labs 문서의 흔적으로 보고, Codex에서는 `~/.codex`, `.codex`, 현재 사용 가능한 Codex 도구로 해석합니다.
+새로 설치한 전역 스킬은 현재 실행 중인 Codex 세션에 바로 보이지 않을 수 있습니다. 이 경우 새 Codex 세션을 열어야 합니다.
+
+현재 HanBanglabs core는 **Codex용 한방 프로필**입니다. 스킬의 직접 실행 지침은 `.codex`와 현재 Codex 세션 도구 기준으로 해석합니다. references 안에 남아 있는 Claude 계열 표현은 원문 이력과 향후 별도 Claude용 HanBanglabs 프로필을 위한 맥락으로만 남깁니다.
 
 ## 1. 한방SaaS를 무엇으로 보면 되나요?
 
@@ -177,11 +178,11 @@ Admin 앱은 운영자가 매일 보는 업무 화면입니다. "내 서비스�
 
 예를 들어 "결제 관리"를 넣는다면 `pay` 모듈을 만들고, contracts에는 `PaymentRecord`, migration에는 `payments` 테이블, Worker에는 `/api/admin/payments`, Admin에는 PaymentPanel을 추가하는 식입니다.
 
-## 6. Codex에서 VibeLabs 스킬을 부르는 법
+## 6. Codex에서 HanBanglabs 스킬을 부르는 법
 
-VibeLabs 원본 문서는 `/socrates`, `/screen-spec`, `/auto-orchestrate`처럼 Claude Code slash command를 사용합니다. Codex에서는 같은 의도를 자연어로 말하면 됩니다.
+HanBanglabs core 스킬은 `/socrates`, `/screen-spec`, `/auto-orchestrate`처럼 slash command에서 유래한 이름을 유지합니다. Codex에서는 같은 의도를 자연어로 말하면 됩니다.
 
-| Claude식 표현 | Codex식 표현 |
+| 원문 계열 표현 | Codex식 해석 |
 |---------------|--------------|
 | `/socrates` | "socrates 스킬을 사용해서 이 SaaS 아이디어를 기획해줘" |
 | `/doubt` | "doubt 스킬로 이 아이디어의 전제를 검증해줘" |
@@ -189,9 +190,9 @@ VibeLabs 원본 문서는 `/socrates`, `/screen-spec`, `/auto-orchestrate`처럼
 | `/tasks-generator` | "tasks-generator 스킬로 구현 태스크를 쪼개줘" |
 | `/code-review` | "code-review 스킬로 이번 변경을 리뷰해줘" |
 
-전역 스킬은 `~/.codex/skills`에 설치되어 있어야 하며, 새 Codex 세션을 열어야 목록에 반영될 수 있습니다. 스킬 안에 `.claude`나 `Claude Code`라는 표현이 남아 있으면 원본 문서의 흔적으로 보고, 현재 작업에서는 `.codex`와 Codex 도구에 맞춰 해석합니다.
+전역 스킬은 `~/.codex/skills`에 설치되어 있어야 하며, 새 Codex 세션을 열어야 목록에 반영될 수 있습니다. 현재 Codex용 프로필에서는 `.codex`와 Codex 도구를 우선합니다. Claude용 프로필은 나중에 별도 번들로 분리할 수 있도록 references 원문 맥락을 한 번에 삭제하지 않습니다.
 
-## 7. HanbangSaaS에 추천하는 핵심 스킬 조합
+## 7. 한방SaaS에 추천하는 핵심 스킬 조합
 
 전체 스킬을 전부 외울 필요는 없습니다. 한방SaaS에서는 아래 조합만 먼저 쓰면 충분합니다.
 
@@ -285,12 +286,12 @@ socrates 스킬을 사용해서 한방SaaS를 기반으로 B2B 예약 관리 Saa
 ### 빠른 MVP
 
 ```text
-harness → 검증 → HanbangSaaS 모듈로 정착
+harness → 검증 → 한방SaaS 모듈로 정착
 ```
 
 아직 기능이 맞는지 모를 때는 빠른 프로토타입으로 확인한 뒤, 살아남은 기능만 한방SaaS의 `biz/{3글자}` 모듈로 옮깁니다.
 
-### 기존 HanbangSaaS 개선
+### 기존 한방SaaS 개선
 
 ```text
 research.md 읽기 → tasks-generator → 구현 → code-review
@@ -342,7 +343,7 @@ Landing과 Admin은 React 19 + Vite 앱입니다. UI를 바꿀 때는 `react-19`
 - 운영자는 이메일 템플릿으로 다음 절차를 안내합니다.
 - 성공 사례나 이용 안내는 CMS Pages로 발행합니다.
 
-### HanbangSaaS 매핑
+### 한방SaaS 매핑
 
 | 영역 | 적용 방식 |
 |------|-----------|
@@ -405,7 +406,7 @@ tasks-generator 스킬로 소개팅 사이트 MVP 구현 작업을 쪼개줘.
 - 운영자는 Admin에서 동물 프로필, 입양 상태, 문의자를 관리합니다.
 - 입양 절차, FAQ, 주의사항은 CMS Pages로 발행합니다.
 
-### HanbangSaaS 매핑
+### 한방SaaS 매핑
 
 | 영역 | 적용 방식 |
 |------|-----------|
@@ -542,8 +543,8 @@ audit, code-review, verification-before-completion 스킬 관점으로 이번 �
 
 ## 13. 주의할 점
 
-- VibeLabs 원본 스킬은 Claude Code 기준이라 `AskUserQuestion`, `Task tool`, `.claude` 같은 표현이 남아 있을 수 있습니다. Codex에서는 현재 사용 가능한 도구와 `.codex` 경로로 바꿔 해석합니다.
-- 스킬은 마법 버튼이 아니라 작업 방식 안내서입니다. HanbangSaaS에서는 항상 `packages/com`, `worker`, `apps/admin`, `worker/test`의 연결을 생각해야 합니다.
+- HanBanglabs core 스킬은 Codex용 한방 프로필입니다. references 안의 원문 계열 표현은 향후 Claude용 프로필 분리를 염두에 둔 레거시 맥락으로만 보고, 실제 Codex 작업은 `.codex`와 현재 세션 도구 기준으로 실행합니다.
+- 스킬은 마법 버튼이 아니라 작업 방식 안내서입니다. 한방SaaS에서는 항상 `packages/com`, `worker`, `apps/admin`, `worker/test`의 연결을 생각해야 합니다.
 - `auto-orchestrate`류 자동화는 태스크가 명확할수록 잘 작동합니다. 처음부터 자동 구현을 맡기기보다 `screen-spec`과 `tasks-generator`로 작업을 쪼갠 뒤 쓰는 편이 안전합니다.
 - Cloudflare 원격 기능은 로컬 mock만으로 완전히 검증되지 않습니다. Images, Workers AI, Vectorize, Durable Object, R2는 `pnpm dev:remote` 또는 staging에서 따로 확인합니다.
 - 문서 전용 변경은 `pnpm test`가 필수는 아니지만, 코드나 API를 바꿨다면 `pnpm check`, `pnpm test`, `pnpm build`를 기본 검증으로 봅니다.

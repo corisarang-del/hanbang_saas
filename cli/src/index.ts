@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execSync, spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline'
+import { applyHanBanglabsAddon, parseHanBanglabsCliOptions } from './hanbanglabs'
 import { replaceScaffoldContent, resolveScaffoldSource, shouldCopyScaffoldFile, type ScaffoldReplacementConfig } from './scaffold-replace'
 
 // ━━━ Prompt ━━━
@@ -49,7 +50,7 @@ function info(msg: string) { console.log(`  ℹ️  ${msg}`) }
 
 // ━━━ File Engine ━━━
 
-const SKIP_DIRS = new Set(['node_modules', '.wrangler', '.wrangler-dry', '.wrangler-dry-staging', '.git', 'dist', 'coverage', 'cli'])
+const SKIP_DIRS = new Set(['node_modules', '.wrangler', '.wrangler-dry', '.wrangler-dry-staging', '.git', 'dist', 'coverage', 'cli', 'hanbanglabs'])
 const SKIP_FILES = new Set(['pnpm-lock.yaml', 'worker/pnpm-lock.yaml', 'CLAUDE.local.md', '.claude/settings.local.json'])
 
 function walk(dir: string, base: string): string[] {
@@ -57,7 +58,6 @@ function walk(dir: string, base: string): string[] {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = path.join(base, e.name)
     if (rel.split(path.sep).some((p) => SKIP_DIRS.has(p))) continue
-    if (!shouldCopyScaffoldFile(rel)) continue
     if (SKIP_FILES.has(rel) || rel.startsWith(path.join('worker', 'public'))) continue
     if (e.isDirectory()) out.push(...walk(path.join(dir, e.name), rel))
     else out.push(rel)
@@ -112,8 +112,6 @@ function secret(len = 48) {
 
 // ━━━ Main ━━━
 
-const TOTAL = 10
-
 async function main() {
   console.log()
   console.log('  🚀 create-hanbang-saas')
@@ -121,11 +119,14 @@ async function main() {
   console.log()
 
   const p = createPrompt()
+  const hanbanglabs = parseHanBanglabsCliOptions(process.argv.slice(2))
+  const totalSteps = hanbanglabs.scaffoldOnly ? 5 : 10
+  let resolvedAccountId = ''
 
   try {
     // ━━━ 1. 사전 요구사항 확인 ━━━
 
-    step(1, TOTAL, '사전 요구사항 확인')
+    step(1, totalSteps, '사전 요구사항 확인')
 
     // Node.js
     const nodeVer = shSafe('node --version', '.')
@@ -148,31 +149,39 @@ async function main() {
     if (!gitVer.ok) { console.error('  ❌ Git이 설치되어 있지 않습니다.'); process.exit(1) }
     ok(`${gitVer.out.trim()}`)
 
-    // ━━━ 2. Cloudflare 로그인 ━━━
-
-    step(2, TOTAL, 'Cloudflare 로그인')
-
-    const whoami = shSafe('npx wrangler whoami 2>&1', '.')
-    if (!whoami.ok || whoami.out.includes('not authenticated') || whoami.out.includes('No OAuth')) {
-      warn('Cloudflare에 로그인되어 있지 않습니다.')
-      await p.enter('wrangler login을 실행합니다 (브라우저가 열립니다)')
-      sh('npx wrangler login', '.')
+    if (hanbanglabs.scaffoldOnly) {
+      info('scaffold-only 모드: Cloudflare 로그인, 의존성 설치, 리소스 생성, 배포를 건너뜁니다.')
     }
 
-    // Account ID 추출
-    const whoami2 = shSafe('npx wrangler whoami 2>&1', '.')
-    const accMatch = whoami2.out.match(/([a-f0-9]{32})/)
-    let accountId = accMatch?.[1] ?? ''
+    // ━━━ 2. Cloudflare 로그인 ━━━
 
-    if (accountId) {
-      ok(`Cloudflare Account: ${accountId}`)
-    } else {
-      accountId = await p.ask('Cloudflare Account ID를 입력하세요')
+    if (!hanbanglabs.scaffoldOnly) {
+      step(2, totalSteps, 'Cloudflare 로그인')
+
+      const whoami = shSafe('npx wrangler whoami 2>&1', '.')
+      if (!whoami.ok || whoami.out.includes('not authenticated') || whoami.out.includes('No OAuth')) {
+        warn('Cloudflare에 로그인되어 있지 않습니다.')
+        await p.enter('wrangler login을 실행합니다 (브라우저가 열립니다)')
+        sh('npx wrangler login', '.')
+      }
+
+      // Account ID 추출
+      const whoami2 = shSafe('npx wrangler whoami 2>&1', '.')
+      const accMatch = whoami2.out.match(/([a-f0-9]{32})/)
+      let accountId = accMatch?.[1] ?? ''
+
+      if (accountId) {
+        ok(`Cloudflare Account: ${accountId}`)
+      } else {
+        accountId = await p.ask('Cloudflare Account ID를 입력하세요')
+      }
+
+      resolvedAccountId = accountId
     }
 
     // ━━━ 3. 프로젝트 정보 ━━━
 
-    step(3, TOTAL, '프로젝트 정보')
+    step(hanbanglabs.scaffoldOnly ? 2 : 3, totalSteps, '프로젝트 정보')
 
     const name = await p.ask('프로젝트 이름 (표시용)', 'My SaaS')
     const slug = await p.ask('프로젝트 슬러그 (패키지명/워커명)', name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))
@@ -180,10 +189,11 @@ async function main() {
     const appDomain = await p.ask('앱 도메인', `${slug}.com`)
     const adminDomain = await p.ask('어드민 도메인', `admin.${appDomain}`)
     const email = await p.ask('관리자 이메일', `founder@${appDomain}`)
+    const accountId = resolvedAccountId || (hanbanglabs.scaffoldOnly ? await p.ask('Cloudflare Account ID (나중에 바꿔도 됨)', 'REPLACE_WITH_ACCOUNT_ID') : '')
 
     // ━━━ 4. 모듈 선택 ━━━
 
-    step(4, TOTAL, '포함할 모듈')
+    step(hanbanglabs.scaffoldOnly ? 3 : 4, totalSteps, '포함할 모듈')
 
     const aid = await p.confirm('AI 카피 생성 (aid)?')
     const vec = await p.confirm('시맨틱 검색 (vec)?')
@@ -200,7 +210,7 @@ async function main() {
 
     // ━━━ 5. 파일 복사 ━━━
 
-    step(5, TOTAL, '파일 복사 + 커스터마이징')
+    step(hanbanglabs.scaffoldOnly ? 4 : 5, totalSteps, '파일 복사 + 커스터마이징')
 
     const cfg: Cfg = { name, slug, scope, appDomain, adminDomain, email, accountId, d1Id: '', d1StagingId: '', imagesHash: '', ext, agt, vec, aid }
     const src = resolveScaffoldSource(import.meta.dirname)
@@ -208,6 +218,7 @@ async function main() {
     let cnt = 0
 
     for (const rel of files) {
+      if (!shouldCopyScaffoldFile(rel, { includeClaude: hanbanglabs.includeClaude })) continue
       if (shouldSkip(rel, cfg)) continue
       const s = path.join(src, rel), d = path.join(target, rel)
       fs.mkdirSync(path.dirname(d), { recursive: true })
@@ -226,16 +237,47 @@ async function main() {
 
     ok(`${cnt}개 파일 생성`)
 
+    const hanbanglabsResult = applyHanBanglabsAddon({
+      sourceRoot: src,
+      targetRoot: target,
+      mode: hanbanglabs.mode,
+      installToCodex: hanbanglabs.installToCodex,
+      includeClaude: hanbanglabs.includeClaude,
+    })
+    if (hanbanglabsResult.vendoredSkills.length > 0) {
+      ok(`HanBanglabs core 스킬 ${hanbanglabsResult.vendoredSkills.length}개 포함`)
+    } else {
+      info('HanBanglabs 스킬 포함 안 함')
+    }
+    if (hanbanglabsResult.installedSkills.length > 0) {
+      ok(`Codex 전역 스킬 ${hanbanglabsResult.installedSkills.length}개 설치`)
+    }
+
+    if (hanbanglabs.scaffoldOnly) {
+      step(5, totalSteps, 'scaffold 결과 확인')
+      p.close()
+      console.log()
+      console.log('  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+      console.log(`  ${cfg.name} — scaffold 완료`)
+      console.log('  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━')
+      console.log()
+      console.log(`  cd ${outDir}`)
+      console.log('  pnpm install')
+      console.log('  pnpm dev')
+      console.log()
+      return
+    }
+
     // ━━━ 6. 의존성 설치 ━━━
 
-    step(6, TOTAL, '의존성 설치')
+    step(6, totalSteps, '의존성 설치')
     await p.enter('pnpm install')
     sh('pnpm install', target)
     ok('pnpm install 완료')
 
     // ━━━ 7. Cloudflare 리소스 생성 ━━━
 
-    step(7, TOTAL, 'Cloudflare 리소스 생성')
+    step(7, totalSteps, 'Cloudflare 리소스 생성')
 
     const wDir = path.join(target, 'worker')
 
@@ -294,7 +336,7 @@ async function main() {
 
     // ━━━ 8. D1 마이그레이션 ━━━
 
-    step(8, TOTAL, 'D1 마이그레이션')
+    step(8, totalSteps, 'D1 마이그레이션')
 
     console.log('  로컬 마이그레이션...')
     const ml = shSafe(`pnpm --filter @${scope}/worker db:migrate:local`, target)
@@ -311,7 +353,7 @@ async function main() {
 
     // ━━━ 9. 시크릿 설정 ━━━
 
-    step(9, TOTAL, 'Workers 시크릿')
+    step(9, totalSteps, 'Workers 시크릿')
 
     if (await p.confirm('Workers 시크릿을 설정하시겠습니까?')) {
       const pw = await p.ask('ADMIN_LOGIN_PASSWORD')
@@ -333,7 +375,7 @@ async function main() {
 
     // ━━━ 10. 빌드 & 배포 ━━━
 
-    step(10, TOTAL, '빌드 & 배포')
+    step(10, totalSteps, '빌드 & 배포')
 
     // 빌드
     await p.enter('프로덕션 빌드')

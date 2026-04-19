@@ -1,0 +1,17 @@
+{
+  "name": "HanBanglabs Claude Profile",
+  "description": "Claude Code profile for HanBangSaaS planning, implementation, and review workflows.",
+  "target": "claude-code",
+  "commands": [
+    "socrates",
+    "screen-spec",
+    "tasks-generator"
+  ],
+  "agents": [
+    "code-reviewer",
+    "security-auditor"
+  ],
+  "skills": [
+    "hanbanglabs-claude-workflow"
+  ]
+}

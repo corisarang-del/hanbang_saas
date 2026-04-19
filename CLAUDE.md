@@ -10,7 +10,19 @@
 - `/apps/admin/` — 인증 기반 운영 콘솔 (React + Vite)
 - `/packages/com/` — 프론트-백엔드 공유 타입 패키지
 - `/_templates/` — 새 모듈 생성용 템플릿
+- `/hanbanglabs/` — 한방SaaS용 Codex core 스킬 번들
 - `/docs/` — 운영 문서
+
+## HanBanglabs 사용 규칙
+
+HanBanglabs는 앱 런타임 기능이 아니라 Codex 작업 시스템이다. `hanbanglabs/skills`는 새 프로젝트에 함께 복사되는 core 스킬 번들이며, 구현 코드는 기존 한방SaaS 구조 안에 둔다.
+
+- 스킬 파일을 `apps/landing`, `apps/admin`, `worker`, `packages/com`, `worker/migrations`에 섞지 않는다.
+- 현재 번들은 Codex용 한방 프로필이다. Claude용 HanBanglabs는 나중에 별도 프로필/번들로 분리할 수 있게 references 원문 맥락을 한 번에 지우지 않는다.
+- `create-hanbang-saas` 기본 생성 결과는 Codex용 파일만 포함한다. `.claude/`는 `--include-claude`를 선택했을 때만 포함한다.
+- 기획은 `socrates` 또는 `doubt`, 화면 명세는 `screen-spec`, 태스크 분해는 `tasks-generator` 흐름을 기본으로 본다.
+- 구현은 기존 공식 순서인 `contracts.ts → D1 migration → worker biz module → admin/landing UI → tests`를 따른다.
+- 전역 Codex 스킬로 설치해야 할 때만 `node hanbanglabs/install-codex-skills.cjs`를 실행한다.
 
 ## 보일러플레이트 커스터마이징 가이드
 

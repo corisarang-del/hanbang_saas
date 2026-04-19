@@ -1,3 +1,6 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
 export interface ScaffoldReplacementConfig {
   name: string
   slug: string
@@ -11,16 +14,24 @@ export interface ScaffoldReplacementConfig {
   imagesHash: string
 }
 
-export function resolveScaffoldSource(bundleDir: string): string {
-  const parts = bundleDir.replace(/[\\/]+$/, '').split(/[\\/]/)
-  const rootParts = parts.slice(0, -2)
-  return rootParts.join('/') || '/'
+export interface ScaffoldCopyOptions {
+  includeClaude?: boolean
 }
 
-export function shouldCopyScaffoldFile(relPath: string): boolean {
+export function resolveScaffoldSource(bundleDir: string): string {
+  const packageRoot = path.resolve(bundleDir, '..')
+  const packagedTemplate = path.join(packageRoot, 'template')
+  if (fs.existsSync(packagedTemplate)) return packagedTemplate
+
+  return path.resolve(bundleDir, '..', '..')
+}
+
+export function shouldCopyScaffoldFile(relPath: string, options: ScaffoldCopyOptions = {}): boolean {
   const normalized = relPath.replace(/\\/g, '/')
   if (normalized === 'memory.md' || normalized === 'NEXT_SESSION_HANDOFF.md') return false
+  if (normalized.startsWith('.claude/') && !options.includeClaude) return false
   if (normalized.startsWith('개발일지/') || normalized.startsWith('프롬프트/')) return false
+  if (normalized.startsWith('hanbanglabs/')) return false
   if (normalized === 'worker/test/cli-replacement.test.ts') return false
   return true
 }

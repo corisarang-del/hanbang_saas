@@ -1,15 +1,17 @@
 {
   "name": "create-hanbang-saas",
   "version": "0.1.0",
-  "description": "Scaffold a new SaaS project from the 한방SaaS boilerplate",
+  "description": "Scaffold a new SaaS project from the 한방SaaS Cloudflare boilerplate",
   "type": "module",
   "bin": {
     "create-hanbang-saas": "./dist/index.js"
   },
-  "files": ["dist"],
+  "files": ["dist", "template"],
   "scripts": {
     "build": "node build.js",
-    "dev": "node dist/index.js"
+    "dev": "node dist/index.js",
+    "prepack": "node scripts/prepare-template.cjs",
+    "postpack": "node scripts/clean-template.cjs"
   },
   "dependencies": {
     "prompts": "^2.4.2"

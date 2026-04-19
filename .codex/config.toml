@@ -1,6 +1,6 @@
 # 한방SaaS — Codex project configuration
 
-model = "codex-4-5"
+model = "gpt-5.4"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 

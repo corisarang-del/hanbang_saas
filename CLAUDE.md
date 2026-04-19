@@ -20,7 +20,7 @@ HanBanglabs는 앱 런타임 기능이 아니라 Codex 작업 시스템이다. `
 - 스킬 파일을 `apps/landing`, `apps/admin`, `worker`, `packages/com`, `worker/migrations`에 섞지 않는다.
 - 현재 번들은 Codex용 한방 프로필이다. Claude용 HanBanglabs는 나중에 별도 프로필/번들로 분리할 수 있게 references 원문 맥락을 한 번에 지우지 않는다.
 - `create-hanbang-saas` 기본 생성 결과는 Codex용 파일만 포함한다. `.claude/`는 `--include-claude`를 선택했을 때만 포함한다.
-- 기획은 `socrates` 또는 `doubt`, 화면 명세는 `screen-spec`, 태스크 분해는 `tasks-generator` 흐름을 기본으로 본다.
+- 기획은 `socrates` 후 `doubt` 검증, 화면 명세는 `screen-spec`, 태스크 분해는 `tasks-generator` 흐름을 기본으로 본다.
 - 구현은 기존 공식 순서인 `contracts.ts → D1 migration → worker biz module → admin/landing UI → tests`를 따른다.
 - 전역 Codex 스킬로 설치해야 할 때만 `node hanbanglabs/install-codex-skills.cjs`를 실행한다.
 
@@ -30,9 +30,10 @@ HanBanglabs는 앱 런타임 기능이 아니라 Codex 작업 시스템이다. `
 
 1. `docs/planning/00-project-brief.md`에 목적, 대상 사용자, 제외 범위를 적는다.
 2. `hanbanglabs/skills/socrates` 흐름으로 질문하고 `docs/planning/01-prd.md`부터 `09-personas.md`까지 기획 문서를 만든다.
-3. `screen-spec`로 `specs/domain/resources.yaml`, `specs/screens/*.yaml` 화면 명세를 만든다.
-4. `tasks-generator`로 구현 태스크와 완료 조건을 만든다.
-5. 실패 테스트를 먼저 작성한 뒤 TDD로 구현한다.
+3. `hanbanglabs/skills/doubt` 흐름으로 기획 전제, 개인정보, 보안, 비즈니스 리스크를 검증한다.
+4. `screen-spec`로 `specs/domain/resources.yaml`, `specs/screens/*.yaml` 화면 명세를 만든다.
+5. `tasks-generator`로 구현 태스크와 완료 조건을 만든다.
+6. 실패 테스트를 먼저 작성한 뒤 TDD로 구현한다.
 
 이 게이트를 건너뛰려면 사용자가 명시적으로 `기획 없이 바로 구현`이라고 말해야 한다.
 

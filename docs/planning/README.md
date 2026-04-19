@@ -35,5 +35,7 @@
 4. `tasks-generator`로 구현 태스크를 만든다.
 5. 구현 후에는 코드 리뷰, 검증, 보안 점검으로 닫는다.
 
+clone 또는 scaffold 직후에는 `pnpm plan:start`를 실행하면 Codex에 붙여넣을 Socrates 시작 프롬프트가 출력된다. 자세한 순서는 `NEXT_STEPS.md`를 본다.
+
 현재 repo 전용 매핑 기준은 `../15-socrates-boilerplate-workflow.md`를 본다.
 새 프로젝트나 파생 프로젝트까지 포함한 portable 기준은 `../16-hanbang-portable-workflow.md`를 본다.

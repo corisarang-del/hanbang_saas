@@ -227,6 +227,7 @@ pnpm deploy:prod
 ## 바로 알아둘 점
 
 - `worker/wrangler.jsonc`에는 실제 도메인, D1 ID, Images delivery hash를 넣어야 합니다.
+- 새 앱을 만들었으면 구현 전에 `pnpm plan:start`로 Socrates 기획 프롬프트를 먼저 확인합니다.
 - `Workers AI`, `Vectorize`, `Agents`는 Cloudflare 원격 리소스를 사용하므로 `pnpm dev:remote` 흐름이 특히 중요합니다.
 - `ADMIN_LOGIN_PASSWORD`, `ADMIN_JWT_SECRET`, `AI_PROVIDER_API_KEY`, `CLOUDFLARE_IMAGES_API_TOKEN`은 secret으로 넣는 전제를 잡았습니다.
 - `R2`는 기본값으로 주석 처리되어 있습니다. 버킷명을 확정한 뒤 활성화하면 됩니다.

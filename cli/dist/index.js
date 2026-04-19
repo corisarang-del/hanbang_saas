@@ -360,7 +360,10 @@ CLOUDFLARE_IMAGES_API_TOKEN=replace-me
       console.log();
       console.log(`  cd ${outDir}`);
       console.log("  pnpm install");
+      console.log("  pnpm plan:start");
       console.log("  pnpm dev");
+      console.log();
+      console.log("  \uB2E4\uC74C \uB2E8\uACC4: pnpm plan:start \uCD9C\uB825 \uD504\uB86C\uD504\uD2B8\uB97C Codex\uC5D0 \uBD99\uC5EC\uB123\uACE0 Socrates \uAE30\uD68D\uBD80\uD130 \uC9C4\uD589\uD558\uC138\uC694.");
       console.log();
       return;
     }

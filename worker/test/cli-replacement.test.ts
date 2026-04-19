@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { applyHanBanglabsAddon, parseHanBanglabsCliOptions } from '../../cli/src/hanbanglabs'
 import { replaceScaffoldContent, resolveScaffoldSource, shouldCopyScaffoldFile } from '../../cli/src/scaffold-replace'
 
@@ -180,6 +181,30 @@ describe('HanBanglabs CLI add-on', () => {
     expect(planningGuide).toContain('기획 산출물 없이 구현하지 않는다')
     expect(practicalGuide).toContain('Socrates 기획')
     expect(practicalGuide).toContain('구현 파일은 그 다음에 TDD로 수정한다')
+  })
+
+  it('provides_semiautomated_socrates_next_steps_after_scaffold', () => {
+    const rootPackage = JSON.parse(fs.readFileSync(path.resolve('../package.json'), 'utf-8')) as {
+      scripts: Record<string, string>
+    }
+    const nextSteps = fs.readFileSync(path.resolve('../docs/planning/NEXT_STEPS.md'), 'utf-8')
+    const cliSource = fs.readFileSync(path.resolve('../cli/src/index.ts'), 'utf-8')
+    const planStartOutput = execFileSync('node', [path.resolve('../scripts/plan-start.cjs')], {
+      cwd: path.resolve('..'),
+      encoding: 'utf-8',
+    })
+
+    expect(rootPackage.scripts['plan:start']).toBe('node scripts/plan-start.cjs')
+    expect(nextSteps).toContain('pnpm plan:start')
+    expect(nextSteps).toContain('socrates')
+    expect(nextSteps).toContain('screen-spec')
+    expect(nextSteps).toContain('tasks-generator')
+    expect(cliSource).toContain('pnpm plan:start')
+    expect(planStartOutput).toContain('구현 전 필수 게이트')
+    expect(planStartOutput).toContain('socrates')
+    expect(planStartOutput).toContain('docs/planning/00-project-brief.md')
+    expect(planStartOutput).toContain('screen-spec')
+    expect(planStartOutput).toContain('tasks-generator')
   })
 
   it('keeps_claude_commands_synced_with_hanbanglabs_profile_commands', () => {

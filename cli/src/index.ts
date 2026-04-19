@@ -263,7 +263,10 @@ async function main() {
       console.log()
       console.log(`  cd ${outDir}`)
       console.log('  pnpm install')
+      console.log('  pnpm plan:start')
       console.log('  pnpm dev')
+      console.log()
+      console.log('  다음 단계: pnpm plan:start 출력 프롬프트를 Codex에 붙여넣고 Socrates 기획부터 진행하세요.')
       console.log()
       return
     }

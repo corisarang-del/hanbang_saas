@@ -1,15 +1,13 @@
 # 한방SaaS — Codex project configuration
 
-model = "gpt-5.4"
+model = "gpt-5.5"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
+web_search = "live"
 
 [sandbox_workspace_write]
 writable_roots = ["."]
 network_access = false
-
-[features]
-web_search = "cached"
 
 [shell_environment_policy]
 inherit = "core"

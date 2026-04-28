@@ -19,6 +19,7 @@
     "systematic-debugging",
     "verification-before-completion",
     "playwright",
-    "autoresearch-frontend"
+    "autoresearch-frontend",
+    "hangbang-image"
   ]
 }

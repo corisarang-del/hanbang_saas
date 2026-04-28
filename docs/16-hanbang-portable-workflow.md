@@ -128,7 +128,9 @@
 ## 공통으로 그대로 적용되는 것
 
 - 아이디어를 바로 구현하지 않고 planning 문서부터 고정한다.
+- 사용자가 샘플이미지나 스크린샷을 갖고 있으면 그 이미지를 우선 기준으로 삼고, planning 질문도 이미지에 맞춘다.
 - `socrates`로 기능, 사용자 흐름, 화면, 데이터 요구를 먼저 좁힌다.
+- 샘플이미지가 없으면 `socrates` 또는 `doubt` 결과를 `hangbang-image` 브리프로 바꿔 새 이미지를 만든다.
 - `screen-spec`로 공개 화면과 관리자 화면을 분리한다.
 - `tasks-generator`로 프론트, API, 데이터 작업을 태스크로 쪼갠다.
 - 구현 후에는 코드 리뷰, 완료 전 검증, 보안 점검을 붙인다.
@@ -241,6 +243,7 @@ planning 경로 선택:
 - 일반 SaaS: `socrates`
 - 아이디어가 흐림: `neurion -> socrates`
 - 범위를 줄여야 함: `doubt`
+- 샘플이미지가 있음: 이미지 분석 -> 이미지 기준 `socrates` 또는 `doubt` -> `screen-spec`
 - UI만 빨리 볼 것: `harness`, 이후 정식 planning으로 승격
 
 ### 생성 직후 필수 체크리스트

@@ -63,6 +63,7 @@ node hanbanglabs/install-codex-skills.cjs
 | 기획 | `socrates`, `doubt`, `council` |
 | 명세/작업 분해 | `screen-spec`, `tasks-generator` |
 | 구현 보조 | `typescript-pro`, `react-19`, `database-optimizer`, `rag` |
+| 이미지 생성/참조 | `hangbang-image` |
 | 자동화/프로토타입 | `forge`, `harness`, `auto-orchestrate` |
 | 검증 | `code-review`, `audit`, `verification-before-completion` |
 
@@ -240,8 +241,11 @@ HanBanglabs core 스킬은 `/socrates`, `/screen-spec`, `/auto-orchestrate`처�
 
 실제 웹앱을 만들 때는 아래 순서가 가장 안정적입니다.
 
+사용자가 만들고 싶은 샘플이미지나 스크린샷을 이미 갖고 있으면 그 이미지를 우선 기준으로 봅니다. 이 경우 `socrates`와 `doubt`는 일반 질문을 던지는 대신, 이미지에서 보이는 사용자, 화면 목적, 핵심 행동, 데이터 객체, 운영 리스크를 한방SaaS 구조로 번역하는 질문을 해야 합니다. 샘플이미지가 없을 때만 서비스 기획을 먼저 잡고 `hangbang-image`로 새 이미지를 생성합니다.
+
 1. **`socrates`로 서비스 본질 잡기**
    - 무엇을 만들지보다 먼저 누구의 어떤 문제를 풀지 정리합니다.
+   - 샘플이미지가 있으면 이미지 속 화면 구조와 사용자 행동을 기준으로 질문합니다.
    - 결과물은 타깃 사용자, 핵심 문제, MVP 기능 3개, 성공 기준입니다.
 
 2. **`doubt`로 전제 검증하기**
@@ -252,20 +256,24 @@ HanBanglabs core 스킬은 `/socrates`, `/screen-spec`, `/auto-orchestrate`처�
    - CTO, UX, 보안, 운영 관점으로 기획을 다시 봅니다.
    - 결과물은 우선순위 조정과 MVP 범위입니다.
 
-4. **`screen-spec`로 화면 명세 만들기**
+4. **`hangbang-image`로 이미지 생성 또는 참조 이미지 정리하기**
+   - 샘플이미지가 있으면 그대로 복제하지 않고 레이아웃, 톤, 컴포넌트 의도를 추출합니다.
+   - 샘플이미지가 없으면 기획 결과를 브리프로 바꿔 새 히어로/제품 이미지를 생성합니다.
+
+5. **`screen-spec`로 화면 명세 만들기**
    - Landing 화면, Admin 화면, 폼, 목록, 상세, 상태 변경 흐름을 화면 단위로 씁니다.
    - 결과물은 구현자가 바로 볼 수 있는 화면 명세입니다.
 
-5. **`tasks-generator`로 작업 쪼개기**
+6. **`tasks-generator`로 작업 쪼개기**
    - 화면 명세를 한방SaaS 공식 구조에 맞게 쪼갭니다.
    - 결과물은 `contracts.ts`, migration, Worker 모듈, Admin UI, 테스트 순서의 작업 목록입니다.
 
-6. **구현 스킬로 실제 코드 변경하기**
+7. **구현 스킬로 실제 코드 변경하기**
    - Worker/API/타입은 `typescript-pro` 관점으로 진행합니다.
    - Admin/Landing UI는 `react-19` 관점으로 진행합니다.
    - D1 schema와 query는 `database-optimizer` 관점으로 점검합니다.
 
-7. **검증 스킬로 완료 전 점검하기**
+8. **검증 스킬로 완료 전 점검하기**
    - `code-review`로 버그와 테스트 누락을 찾습니다.
    - `audit`로 보안/개인정보/라이선스 리스크를 봅니다.
    - `verification-before-completion`로 실제 실행 증거와 검증 명령을 확인합니다.

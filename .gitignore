@@ -1,5 +1,6 @@
 node_modules
 .DS_Store
+cli/*.tgz
 coverage
 # 앱 빌드 결과물 제외 (cli/dist는 포함)
 apps/*/dist

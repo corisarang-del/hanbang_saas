@@ -15,9 +15,17 @@ HanBanglabs는 한방SaaS 프로젝트와 함께 배포되는 Codex 작업 스�
 - 기획: `socrates`, `doubt`, `council`
 - 화면/태스크: `screen-spec`, `tasks-generator`
 - 구현 보조: `typescript-pro`, `react-19`, `database-optimizer`, `rag`
+- 이미지 생성/참조: `hangbang-image`
 - 자동화: `forge`, `harness`, `auto-orchestrate`
 - 검증: `code-review`, `audit`, `systematic-debugging`, `verification-before-completion`
 - 프런트 검증: `playwright`, `autoresearch-frontend`
+
+## 이미지 기반 웹앱 흐름
+
+- 사용자가 만들고 싶은 샘플이미지나 스크린샷을 갖고 있으면 그 이미지를 우선 기준으로 삼는다.
+- `socrates`와 `doubt` 질문도 이미지에서 보이는 사용자, 화면 목적, 데이터 객체, 운영 흐름에 맞춰 조정한다.
+- 샘플이미지가 없으면 `socrates` 또는 `doubt`로 서비스 방향을 먼저 잡고, 그 결과를 `hangbang-image` 브리프로 바꾼다.
+- 이미지 분석이나 생성 결과는 바로 구현하지 않고 `screen-spec`와 `tasks-generator`를 거쳐 한방SaaS 구조에 맞춘다.
 
 ## Codex 전역 설치
 

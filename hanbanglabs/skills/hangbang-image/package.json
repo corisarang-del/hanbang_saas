@@ -1,0 +1,12 @@
+{
+  "name": "hangbang-image",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test scripts/generate.test.js",
+    "check": "node --check scripts/generate.js && node --test scripts/generate.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

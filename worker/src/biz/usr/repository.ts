@@ -29,7 +29,7 @@ export async function getUserById(db: D1Database, id: number) {
 export async function createUser(db: D1Database, email: string, name: string, role: string) {
   const now = isoNow()
   await db.prepare('INSERT INTO admin_users (email, name, role, is_active, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?)')
-    .bind(email, name, role, now, now).run()
+    .bind(email.toLowerCase(), name, role, now, now).run()
 }
 
 export async function updateUser(db: D1Database, id: number, name: string, role: string) {

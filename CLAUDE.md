@@ -164,7 +164,7 @@ pnpm deploy:prod            # 빌드 → D1 마이그레이션 → production �
 ```text
 Browser
   → Cloudflare Workers (worker/src/index.ts)
-    → 미들웨어: applySecurityHeaders → enforceAdminAccess → agentsMiddleware → cors → etag
+    → 미들웨어: applySecurityHeaders → enforceAdminAccess → requireRole('editor') + agentsMiddleware(/agents/*) → cors → etag
     → 라우트:
         /api/health           → hlt/ (헬스체크)
         /api/auth/*           → aut/ (JWT 세션)
@@ -193,7 +193,8 @@ Browser
 
 - `ADMIN_ACCESS_MODE`: `cloudflare-access` | `session` | `hybrid` | `off`
 - `enforceAdminAccess` 미들웨어가 `/api/admin/*`, `/agents/*` 보호
-- Cloudflare Access 헤더 + JWT 쿠키 세션 병행 가능
+- Cloudflare Access 토큰(`cf-access-jwt-assertion`, `ACCESS_TEAM_DOMAIN`·`ACCESS_AUD`로 검증) + JWT 쿠키 세션 병행 가능
+- 역할은 `admin_users`의 활성 계정에서 읽고, 자기보다 높은 역할의 계정은 관리할 수 없음
 - localhost는 항상 허용 (개발용)
 
 ### Cloudflare 바인딩

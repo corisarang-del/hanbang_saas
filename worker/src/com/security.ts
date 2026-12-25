@@ -1,8 +1,8 @@
 import type { Context } from 'hono'
 import type { AppBindings } from './bindings'
-import { readAdminSession } from '../biz/aut/service'
 import { normalizeHost } from './env'
 import { jsonError } from './http'
+import { readAdminEmail } from './identity'
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
 
@@ -28,33 +28,16 @@ export async function enforceAdminAccess(c: Context<{ Bindings: AppBindings }>, 
     return
   }
 
-  const authenticatedEmail = c.req.header('cf-access-authenticated-user-email')?.toLowerCase()
-  const session = await readAdminSession(c)
-  const sessionEmail = session?.email?.toLowerCase()
-  const allowedEmails = allowedAdminEmails(c.env)
-
-  if (mode === 'cloudflare-access' || mode === 'hybrid') {
-    if (authenticatedEmail) {
-      if (allowedEmails.length === 0 || allowedEmails.includes(authenticatedEmail)) {
-        await next()
-        return
-      }
-
-      c.res = jsonError(c, 403, 'Authenticated user is not allowed to access the admin surface.')
+  const email = await readAdminEmail(c)
+  if (email) {
+    const allowedEmails = allowedAdminEmails(c.env)
+    if (allowedEmails.length === 0 || allowedEmails.includes(email)) {
+      await next()
       return
     }
-  }
 
-  if (mode === 'session' || mode === 'hybrid') {
-    if (sessionEmail) {
-      if (allowedEmails.length === 0 || allowedEmails.includes(sessionEmail)) {
-        await next()
-        return
-      }
-
-      c.res = jsonError(c, 403, 'Signed-in user is not allowed to access the admin surface.')
-      return
-    }
+    c.res = jsonError(c, 403, 'Signed-in user is not allowed to access the admin surface.')
+    return
   }
 
   c.res = jsonError(c, 401, 'Authentication is required for the admin API.')

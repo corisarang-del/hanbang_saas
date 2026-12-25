@@ -713,7 +713,7 @@ const items = [
   ├── /api/admin/* 또는 /agents/* 아닌 경우 → 통과
   ├── localhost이거나 mode=off → 통과
   ├── Cloudflare Access 확인 (mode: cloudflare-access | hybrid)
-  │   └── cf-access-authenticated-user-email 헤더 → ADMIN_ALLOWED_EMAILS 확인
+  │   └── cf-access-jwt-assertion 토큰 검증(ACCESS_TEAM_DOMAIN, ACCESS_AUD) → ADMIN_ALLOWED_EMAILS 확인
   ├── JWT 세션 확인 (mode: session | hybrid)
   │   └── __Host-hanbang_saas_admin 쿠키 → JWT 검증 → 이메일 확인
   └── 모두 실패 → 401 Unauthorized
@@ -1998,6 +1998,8 @@ rm -rf worker/src/biz/aid/
 | `ADMIN_DOMAIN` | 어드민 도메인 | `admin.example.com` |
 | `ADMIN_ACCESS_MODE` | 인증 모드 | `hybrid` |
 | `ADMIN_ALLOWED_EMAILS` | 허용 이메일 (쉼표 구분) | `a@b.com,c@d.com` |
+| `ACCESS_TEAM_DOMAIN` | Cloudflare Access 팀 도메인 (Access 사용 시) | `https://my-team.cloudflareaccess.com` |
+| `ACCESS_AUD` | Access 앱의 AUD 태그 (Access 사용 시) | `32eafc76...` |
 | `ADMIN_LOGIN_EMAIL` | 로그인 이메일 | `admin@example.com` |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare Account ID | `abc123...` |
 | `CLOUDFLARE_IMAGES_DELIVERY_HASH` | Images delivery hash | `xyz789...` |

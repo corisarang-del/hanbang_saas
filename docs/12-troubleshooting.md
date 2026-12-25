@@ -87,9 +87,11 @@ pnpm --filter @imsolo/worker db:migrate:local
 - 크로스 도메인 문제: landing 도메인에서 admin API 호출 시 쿠키 미전송
 - `sameSite=Strict` 설정으로 외부 사이트에서 요청 시 쿠키 누락
 
-### Cloudflare Access 헤더 인식 안 됨
+### Cloudflare Access 로그인이 안 됨
 
-- Access 앱이 해당 도메인에 적용되어 있어야 `cf-access-authenticated-user-email` 헤더 존재
+- `ACCESS_TEAM_DOMAIN`(`https://` 포함)과 `ACCESS_AUD`가 Access 앱의 값과 같은지 확인
+- 해당 이메일이 `admin_users`에 활성 계정으로 있는지 확인
+- Access 앱이 해당 도메인에 적용되어 있어야 `cf-access-jwt-assertion` 헤더 존재
 - Workers 앞단에 Access가 없으면 헤더 자체가 없음
 
 ## 프론트엔드 관련

@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import type { AppBindings } from '../../com/bindings'
 import { jsonError } from '../../com/http'
+import { ensureConfiguredAdmin, updateLastLogin } from '../usr/repository'
 import {
   clearAdminSession,
   issueAdminSession,
@@ -42,6 +43,7 @@ authRoutes.post('/login', zValidator('json', loginSchema), async (c) => {
     return jsonError(c, 401, 'Invalid email or password')
   }
 
+  await ensureConfiguredAdmin(c.env.DB, payload.email)
   await issueAdminSession(c, payload.email)
   return c.json({ ok: true, email: payload.email })
 })
@@ -88,6 +90,7 @@ authRoutes.get('/github/callback', async (c) => {
     }
 
     const email = ghUser.email ?? `${ghUser.login}@github.com`
+    await updateLastLogin(c.env.DB, email.toLowerCase(), ghUser.login, ghUser.avatar_url)
     await issueAdminSession(c, email)
     return c.redirect('/')
   } catch {

@@ -50,6 +50,14 @@
 - `ADMIN_LOGIN_EMAIL`
 - `ADMIN_ALLOWED_EMAILS`
 
+## 첫 관리자
+
+관리자 계정은 마이그레이션에 들어 있지 않습니다.
+
+- `ADMIN_LOGIN_EMAIL`로 로그인하면 `admin_users`에 `super_admin`으로 등록됩니다.
+- 이미 있는 계정이면 `super_admin`으로 맞추지만, 비활성화된 계정을 다시 켜지는 않습니다.
+- `GITHUB_ALLOWED_USERS`로 들어온 계정은 처음에 `viewer`로 등록됩니다. 역할은 사용자 관리에서 올립니다.
+
 ## 세션 처리 방식
 
 로그인 성공 시:

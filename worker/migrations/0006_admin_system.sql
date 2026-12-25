@@ -43,7 +43,3 @@ CREATE TABLE IF NOT EXISTS api_logs (
 
 CREATE INDEX IF NOT EXISTS idx_api_logs_created ON api_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_api_logs_path ON api_logs(path);
-
--- 시드: 기본 관리자
-INSERT OR IGNORE INTO admin_users (email, name, role, github_login, is_active, created_at, updated_at)
-VALUES ('johunsang@gmail.com', 'Hunsang Jo', 'super_admin', 'johunsang', 1, datetime('now'), datetime('now'));

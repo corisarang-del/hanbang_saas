@@ -2,6 +2,8 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { zValidator } from '@hono/zod-validator'
 import type { AppBindings } from '../../com/bindings'
+import { jsonError } from '../../com/http'
+import { canManageRole } from '../../com/rbac'
 import * as repo from './repository'
 
 const app = new Hono<{ Bindings: AppBindings }>()
@@ -10,6 +12,8 @@ function parseId(raw: string): number | null {
   const n = Number(raw)
   return Number.isInteger(n) && n > 0 ? n : null
 }
+
+const ROLE_FORBIDDEN = 'You cannot manage a role higher than your own'
 
 const userSchema = z.object({
   email: z.string().email(),
@@ -47,6 +51,7 @@ app.get('/:id', async (c) => {
 
 app.post('/', zValidator('json', userSchema), async (c) => {
   const { email, name, role } = c.req.valid('json')
+  if (!await canManageRole(c, role)) return jsonError(c, 403, ROLE_FORBIDDEN)
   await repo.createUser(c.env.DB, email, name, role)
   return c.json({ ok: true }, 201)
 })
@@ -55,6 +60,9 @@ app.put('/:id', zValidator('json', updateSchema), async (c) => {
   const id = parseId(c.req.param('id'))
   if (!id) return c.json({ message: 'Invalid user ID' }, 400)
   const { name, role } = c.req.valid('json')
+  const user = await repo.getUserById(c.env.DB, id)
+  if (!user) return c.json({ message: 'User not found' }, 404)
+  if (!await canManageRole(c, user.role) || !await canManageRole(c, role)) return jsonError(c, 403, ROLE_FORBIDDEN)
   await repo.updateUser(c.env.DB, id, name, role)
   return c.json({ ok: true })
 })
@@ -64,6 +72,7 @@ app.put('/:id/toggle', async (c) => {
   if (!id) return c.json({ message: 'Invalid user ID' }, 400)
   const user = await repo.getUserById(c.env.DB, id)
   if (!user) return c.json({ message: 'User not found' }, 404)
+  if (!await canManageRole(c, user.role)) return jsonError(c, 403, ROLE_FORBIDDEN)
   await repo.toggleUserActive(c.env.DB, id, user.is_active === 0)
   return c.json({ ok: true })
 })
@@ -71,6 +80,9 @@ app.put('/:id/toggle', async (c) => {
 app.delete('/:id', async (c) => {
   const delId = parseId(c.req.param('id'))
   if (!delId) return c.json({ message: 'Invalid user ID' }, 400)
+  const user = await repo.getUserById(c.env.DB, delId)
+  if (!user) return c.json({ message: 'User not found' }, 404)
+  if (!await canManageRole(c, user.role)) return jsonError(c, 403, ROLE_FORBIDDEN)
   await repo.deleteUser(c.env.DB, delId)
   return c.json({ ok: true })
 })

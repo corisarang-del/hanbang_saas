@@ -88,6 +88,7 @@ pnpm deploy:prod
 | `APP_KV` id | `REPLACE_WITH_KV_NAMESPACE_ID` | `REPLACE_WITH_KV_NAMESPACE_ID` | `npx wrangler kv namespace create APP_KV` |
 | D1 id | `REPLACE_WITH_D1_DATABASE_ID` | `REPLACE_WITH_STAGING_D1_DATABASE_ID` | `npx wrangler d1 create ...` |
 | `ADMIN_ALLOWED_EMAILS` | `founder@example.com` | `founder@example.com` | 운영자 이메일 목록 |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` | 빈 문자열 | 빈 문자열 | Cloudflare Access 사용 시 팀 도메인과 AUD 태그 |
 | `ADMIN_LOGIN_EMAIL` | `founder@example.com` | `founder@example.com` | 세션 로그인 계정 |
 | `GITHUB_ALLOWED_USERS` | `replace-with-github-username` | `replace-with-github-username` | GitHub OAuth 허용 계정 |
 | `GITHUB_CLIENT_ID` | 빈 문자열 | 빈 문자열 | GitHub OAuth 사용 시 Client ID |

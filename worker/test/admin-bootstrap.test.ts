@@ -1,6 +1,4 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync } from 'node:sqlite'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('agents', () => ({ Agent: class {}, callable: () => (target: unknown) => target, getAgentByName: vi.fn() }))
@@ -8,34 +6,17 @@ vi.mock('hono-agents', () => ({ agentsMiddleware: () => async (_c: unknown, next
 vi.mock('../src/biz/agt/ops-agent', () => ({ OpsAgent: class {} }))
 
 import { createApp } from '../src/index'
+import { createMigratedDb, d1 } from './d1'
 
-const migrationsDir = path.resolve(__dirname, '../migrations')
 const ORIGIN = 'https://admin.example.com'
 const EMAIL = 'founder@example.com'
-
-function d1(sqlite: DatabaseSync) {
-  return {
-    prepare(query: string) {
-      let values: never[] = []
-      return {
-        bind(...args: never[]) { values = args; return this },
-        async first() { return sqlite.prepare(query).get(...values) ?? null },
-        async all() { return { results: sqlite.prepare(query).all(...values) } },
-        async run() { return sqlite.prepare(query).run(...values) },
-      }
-    },
-  }
-}
 
 describe('configured admin bootstrap', () => {
   let sqlite: DatabaseSync
   let env: Record<string, unknown>
 
   beforeEach(() => {
-    sqlite = new DatabaseSync(':memory:')
-    for (const file of fs.readdirSync(migrationsDir).sort()) {
-      sqlite.exec(fs.readFileSync(path.join(migrationsDir, file), 'utf8'))
-    }
+    sqlite = createMigratedDb()
     env = {
       DB: d1(sqlite),
       APP_KV: { get: async () => null, put: async () => {}, delete: async () => {}, list: async () => ({ keys: [] }) },

@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import type { AppBindings } from '../../com/bindings'
 import { jsonError } from '../../com/http'
+import { readAccessEmail } from '../../com/identity'
 import { ensureConfiguredAdmin, updateLastLogin } from '../usr/repository'
 import {
   clearAdminSession,
@@ -27,9 +28,9 @@ const loginSchema = z.object({
 export const authRoutes = new Hono<{ Bindings: AppBindings }>()
 
 authRoutes.get('/me', async (c) => {
-  const session = await readAdminSession(c)
-  if (!session) return jsonError(c, 401, 'Not authenticated')
-  return c.json(session)
+  const email = await readAccessEmail(c) ?? (await readAdminSession(c))?.email
+  if (!email) return jsonError(c, 401, 'Not authenticated')
+  return c.json({ email })
 })
 
 authRoutes.post('/login', zValidator('json', loginSchema), async (c) => {

@@ -74,6 +74,8 @@ export type AppBindings = {
   SAAS_DOMAIN?: string
   ADMIN_ACCESS_MODE?: string
   ADMIN_ALLOWED_EMAILS?: string
+  ACCESS_TEAM_DOMAIN?: string
+  ACCESS_AUD?: string
   ADMIN_LOGIN_EMAIL?: string
   ADMIN_LOGIN_PASSWORD?: string
   ADMIN_JWT_SECRET?: string

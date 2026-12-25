@@ -23,7 +23,7 @@
 
 - `off`: 로컬 개발용
 - `session`: 로그인 세션만 사용
-- `cloudflare-access`: Access 헤더만 사용
+- `cloudflare-access`: 서명이 확인된 Access 토큰만 사용
 - `hybrid`: Access 또는 세션 둘 다 허용
 
 권장값:
@@ -68,7 +68,14 @@
 
 ## Cloudflare Access 병행
 
-이 프로젝트는 `cf-access-authenticated-user-email` 헤더를 읽습니다.
+이 프로젝트는 `cf-access-jwt-assertion` 헤더의 토큰을 팀 도메인의 공개키로 검증하고, 그 안의 이메일을 사용합니다. `cf-access-authenticated-user-email` 헤더는 누구나 만들어 보낼 수 있어 믿지 않습니다.
+
+필요한 var (둘 다 비어 있으면 Access 로그인은 꺼진 상태입니다):
+
+- `ACCESS_TEAM_DOMAIN`: 팀 도메인. 예: `https://my-team.cloudflareaccess.com`
+- `ACCESS_AUD`: Access 앱의 Application Audience (AUD) Tag. Zero Trust > Access controls > Applications > 앱 편집 > Additional settings에서 복사
+
+Access로 들어온 이메일도 `admin_users`에 활성 계정으로 있어야 합니다. 첫 관리자는 `ADMIN_LOGIN_EMAIL`로 한 번 로그인해 등록하고, 나머지는 사용자 관리에서 추가합니다.
 
 따라서:
 
@@ -86,6 +93,12 @@
 ```
 
 세션 로그인과 Access 모두 이 목록을 통과해야 합니다.
+
+## 역할
+
+- `/agents/*`와 `/api/admin/agt/*`는 `editor` 이상만 사용할 수 있습니다.
+- 사용자 관리는 `admin` 이상만 할 수 있고, 자기보다 높은 역할의 계정을 만들거나 바꾸거나 지울 수 없습니다.
+- 계정을 비활성화하면 세션이 남아 있어도 바로 막힙니다.
 
 ## 보안 헤더
 

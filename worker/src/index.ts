@@ -31,6 +31,7 @@ export function createApp() {
 
   app.use('*', applySecurityHeaders)
   app.use('*', enforceAdminAccess)
+  app.use('/agents/*', requireRole('editor'))
   app.use('/agents/*', agentsMiddleware())
   app.use('/api/*', cors({
     origin: (origin) => {

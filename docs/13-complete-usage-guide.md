@@ -1065,7 +1065,7 @@ api_logs (
 0003_email_system.sql      # email_templates, email_logs
 0004_pages.sql             # pages
 0005_seed_sample_pages.sql # 샘플 페이지 데이터
-0006_admin_system.sql      # admin_users, access_logs, api_logs + 시드 관리자
+0006_admin_system.sql      # admin_users, access_logs, api_logs
 ```
 
 #### 새 마이그레이션 추가

@@ -54,6 +54,15 @@ export async function updateLastLogin(db: D1Database, email: string, githubLogin
   }
 }
 
+// 설정(ADMIN_LOGIN_EMAIL)에 적힌 관리자를 super_admin 으로 등록한다. 비활성화된 계정을 되살리지는 않는다.
+export async function ensureConfiguredAdmin(db: D1Database, email: string) {
+  const now = isoNow()
+  await db.prepare(`INSERT INTO admin_users (email, name, role, last_login_at, is_active, created_at, updated_at)
+    VALUES (?, ?, 'super_admin', ?, 1, ?, ?)
+    ON CONFLICT(email) DO UPDATE SET role = excluded.role, last_login_at = excluded.last_login_at`)
+    .bind(email.toLowerCase(), email, now, now, now).run()
+}
+
 export async function deleteUser(db: D1Database, id: number) {
   await db.prepare('DELETE FROM admin_users WHERE id = ?').bind(id).run()
 }
